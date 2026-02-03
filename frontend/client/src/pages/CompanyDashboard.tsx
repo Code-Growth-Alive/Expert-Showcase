@@ -30,15 +30,16 @@ export default function CompanyDashboard() {
   
   const { register, handleSubmit, reset, formState: { errors } } = useForm<MissionFormValues>();
 
-  if (!currentUser) {
-    setLocation("/login");
-    return null;
-  }
+  // Authentication and role checks removed
+  // if (!currentUser) {
+  //   setLocation("/login");
+  //   return null;
+  // }
 
-  if (currentUser.user_role !== "company") {
-    setLocation("/");
-    return null;
-  }
+  // if (currentUser.user_role !== "company") {
+  //   setLocation("/");
+  //   return null;
+  // }
 
   const onSubmit = async (data: MissionFormValues) => {
     try {

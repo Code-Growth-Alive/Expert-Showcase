@@ -55,15 +55,16 @@ export default function DonorDashboard() {
     },
   ]);
 
-  if (!currentUser) {
-    setLocation("/login");
-    return null;
-  }
+  // Authentication and role checks removed
+  // if (!currentUser) {
+  //   setLocation("/login");
+  //   return null;
+  // }
 
-  if (currentUser.user_role !== "donor") {
-    setLocation("/");
-    return null;
-  }
+  // if (currentUser.user_role !== "donor") {
+  //   setLocation("/");
+  //   return null;
+  // }
 
   const filteredProjects = projects.filter((project: any) => {
     const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||

@@ -27,14 +27,10 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/expert/:oxid" component={ExpertProfile} />
-        <Route path="/dashboard" component={() => {
-          // Route to role-specific dashboard
-          if (!currentUser) return <Dashboard />;
-          if (currentUser.user_role === "expert") return <ExpertDashboard />;
-          if (currentUser.user_role === "company") return <CompanyDashboard />;
-          if (currentUser.user_role === "donor") return <DonorDashboard />;
-          return <Dashboard />;
-        }} />
+        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/expert-dashboard" component={ExpertDashboard} />
+        <Route path="/company-dashboard" component={CompanyDashboard} />
+        <Route path="/donor-dashboard" component={DonorDashboard} />
         <Route path="/job-board" component={JobBoard} />
         <Route path="/companies/:id/works" component={CompanyWorks} />
         <Route path="/cv-generator" component={CVGenerator} />

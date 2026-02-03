@@ -47,10 +47,11 @@ export default function Dashboard() {
   
   const { register, handleSubmit, reset, formState: { errors } } = useForm<ProjectFormValues>();
 
-  if (!currentUser) {
-    setLocation("/login");
-    return null;
-  }
+  // Authentication check removed
+  // if (!currentUser) {
+  //   setLocation("/login");
+  //   return null;
+  // }
 
   const onSubmit = async (data: ProjectFormValues) => {
     try {

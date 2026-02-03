@@ -48,6 +48,17 @@ export default function ExpertDashboard() {
   const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<ProjectFormValues>();
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
 
+  // Bypass authentication check
+  // if (!currentUser) {
+  //   setLocation("/login");
+  //   return null;
+  // }
+  
+  // if (currentUser?.user_role !== "expert") {
+  //   setLocation("/");
+  //   return null;
+  // }
+
   // Small preview helper component (kept inline for simplicity)
   function PreviewImage({ imageUrl }: { imageUrl?: string }) {
     if (!imageUrl) return null;
