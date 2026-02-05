@@ -1,0 +1,82 @@
+# Core Django
+Django
+djangorestframework
+django-cors-headers
+
+# Authentication
+djangorestframework-simplejwt
+django-allauth
+
+# Database
+django-filter
+sqlalchemy
+python-decouple
+
+# Geolocation
+django-phonenumber-field
+phonenumbers
+
+# Real-time & Background Tasks
+channels
+channels-redis
+celery
+django-celery-beat
+redis
+
+# History Tracking
+django-simple-history
+
+# File Upload & Storage
+Pillow
+django-storages
+
+# Payment Integration
+# stripe
+
+# Notifications - Only internal app notifications (Twilio & Firebase removed)
+# twilio
+# firebase-admin
+
+# Monitoring & Logging
+django-debug-toolbar
+sentry-sdk
+
+# Security
+django-ratelimit
+django-encrypted-model-fields
+
+# Documentation
+drf-spectacular
+
+# Testing
+pytest
+pytest-django
+factory-boy
+
+# Utils
+python-decouple
+gunicorn
+whitenoise
+
+# Data Analysis & Pricing Model
+pandas
+numpy
+matplotlib
+seaborn
+
+#PDF Generation
+WeasyPrint
+django-weasyprint
+
+# API Server
+fastapi
+uvicorn
+pydantic
+
+# HTTP Client
+requests
+aiohttp
+
+# Development Tools
+black
+flake8
