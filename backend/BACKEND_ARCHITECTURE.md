@@ -1,145 +1,76 @@
 # Expert-Showcase Backend Architecture
 
 ## Overview
-Complete Django backend for Expert-Showcase - a professional networking platform where experts showcase their portfolios, receive reviews, and connect with clients.
+Django backend for Expert-Showcase (Urban Track AI) - A platform for tracking and certifying urban development professionals and projects in Africa.
+
+## Core Concept
+- Digital certification for urban development experts
+- OXID (unique identifier) for each professional
+- Project portfolio showcase
+- Job board for opportunities
+- CV generation
 
 ## Technology Stack
 
-### Core Framework
+### Framework
 - **Django 5.1.5** - Web framework
 - **Django REST Framework 3.15.2** - RESTful API
-- **PostgreSQL** - Production database (SQLite for development)
+- **SQLite** - Database (simple, no PostgreSQL setup needed initially)
 
-### Key Features & Libraries
-- **Authentication**: JWT (djangorestframework-simplejwt)
-- **Real-time**: Django Channels + Redis
-- **Background Tasks**: Celery + django-celery-beat  
-- **File Storage**: Pillow + django-storages
-- **API Documentation**: drf-spectacular
-- **Filtering**: django-filter
-- **Security**: django-ratelimit, CORS handling
+### Essential Libraries
+- **djangorestframework-simplejwt** - JWT authentication
+- **Pillow** - Image uploads (avatars, project images)
+- **django-cors-headers** - Frontend communication
+- **drf-spectacular** - API documentation
+- **python-decouple** - Environment configuration
 
-## Project Structure
+## Simplified Project Structure
 
 ```
 backend/
-├── config/                          # Main project configuration
+├── config/                      # Django project config
 │   ├── __init__.py
-│   ├── asgi.py                     # ASGI config for Channels
-│   ├── celery.py                   # Celery configuration
-│   ├── settings/
-│   │   ├── __init__.py
-│   │   ├── base.py                 # Base settings
-│   │   ├── development.py          # Dev settings
-│   │   └── production.py           # Production settings
-│   ├── urls.py                     # Root URL configuration
-│   └── wsgi.py                     # WSGI config
+│   ├── settings.py             # Single settings file
+│   ├── urls.py                 # Main URL routing
+│   ├── wsgi.py
+│   └── asgi.py
 │
-├── apps/                           # Django applications
-│   ├── users/                      # User management
-│   │   ├── __init__.py
-│   │   ├── models.py               # User, Profile models
-│   │   ├── serializers.py          # User serializers
-│   │   ├── views.py                # User views/viewsets
-│   │   ├── urls.py                 # User routes
-│   │   ├── permissions.py          # Custom permissions
-│   │   ├── signals.py              # User signals
-│   │   └── admin.py
-│   │
-│   ├── profiles/                   # Expert profiles & portfolios
-│   │   ├── __init__.py
-│   │   ├── models.py               # Profile, Skill, Experience, Education
-│   │   ├── serializers.py
-│   │   ├── views.py
-│   │   ├── urls.py
-│   │   ├── filters.py              # Profile filtering
-│   │   └── admin.py
-│   │
-│   ├── projects/                   # Project showcase
-│   │   ├── __init__.py
-│   │   ├── models.py               # Project, ProjectMedia, Tag
-│   │   ├── serializers.py
-│   │   ├── views.py
-│   │   ├── urls.py
-│   │   └── admin.py
-│   │
-│   ├── reviews/                    # Reviews & ratings
-│   │   ├── __init__.py
-│   │   ├── models.py               # Review, Rating
-│   │   ├── serializers.py
-│   │   ├── views.py
-│   │   ├── urls.py
-│   │   └── admin.py
-│   │
-│   ├── messaging/                  # Real-time messaging
-│   │   ├── __init__.py
-│   │   ├── models.py               # Conversation, Message
-│   │   ├── serializers.py
-│   │   ├── views.py
-│   │   ├── urls.py
-│   │   ├── consumers.py            # WebSocket consumers
-│   │   ├── routing.py              # WebSocket routing
-│   │   └── admin.py
-│   │
-│   ├── notifications/              # Notification system
-│   │   ├── __init__.py
-│   │   ├── models.py               # Notification
-│   │   ├── serializers.py
-│   │   ├── views.py
-│   │   ├── urls.py
-│   │   ├── tasks.py                # Celery tasks
-│   │   └── admin.py
-│   │
-│   ├── search/                     # Search functionality
-│   │   ├── __init__.py
-│   │   ├── views.py                # Search endpoints
-│   │   ├── urls.py
-│   │   └── filters.py              # Advanced filtering
-│   │
-│   └── analytics/                  # Analytics & tracking
-│       ├── __init__.py
-│       ├── models.py               # ProfileView, ProjectView
-│       ├── serializers.py
-│       ├── views.py
-│       ├── urls.py
-│       └── admin.py
+├── users/                       # User & Authentication app
+│   ├── models.py               # User model
+│   ├── serializers.py          # User, Login, Register serializers
+│   ├── views.py                # Auth endpoints
+│   ├── urls.py
+│   └── admin.py
 │
-├── core/                           # Shared utilities
-│   ├── __init__.py
-│   ├── base_models.py              # Abstract base models
-│   ├── exceptions.py               # Custom exceptions
-│   ├── pagination.py               # Custom pagination
-│   ├── permissions.py              # Global permissions
-│   ├── throttling.py               # Rate limiting
-│   ├── utils.py                    # Helper functions
-│   └── validators.py               # Custom validators
+├── experts/                     # Expert profiles app
+│   ├── models.py               # Expert, Education models
+│   ├── serializers.py
+│   ├── views.py                # Profile CRUD, avatar upload, CV generation
+│   ├── urls.py
+│   └── admin.py
 │
-├── media/                          # User uploaded files
-│   ├── profiles/
-│   ├── projects/
-│   └── avatars/
+├── projects/                    # Portfolio projects app
+│   ├── models.py               # Project model
+│   ├── serializers.py
+│   ├── views.py                # Project CRUD, image upload
+│   ├── urls.py
+│   └── admin.py
 │
-├── static/                         # Static files
-│   └── admin/
+├── jobs/                        # Job board app
+│   ├── models.py               # JobPost, JobApplication models
+│   ├── serializers.py
+│   ├── views.py                # Job posting and applications
+│   ├── urls.py
+│   └── admin.py
 │
-├── templates/                      # Email templates
-│   └── emails/
-│       ├── welcome.html
-│       ├── password_reset.html
-│       └── notification.html
+├── media/                       # Uploaded files
+│   ├── avatars/
+│   └── projects/
 │
-├── tests/                          # Test suite
-│   ├── __init__.py
-│   ├── test_users.py
-│   ├── test_profiles.py
-│   ├── test_projects.py
-│   └── test_messaging.py
-│
-├── manage.py                       # Django management script
-├── requirements.txt                # Python dependencies
-├── pytest.ini                      # Pytest configuration
-├── .env.example                    # Environment variables template
-└── README.md                       # Setup instructions
+├── manage.py
+├── requirements.txt
+├── .env
+└── db.sqlite3                   # Database file
 ```
 
 ## Core Models
@@ -216,240 +147,180 @@ class Experience(models.Model):
 class Education(models.Model):
     """Educational background"""
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='education')
-    institution = models.CharField(max_length=200)
-    degree = models.CharField(max_length=200)
-    field_of_study = models.CharField(max_length=200)
-    start_date = models.DateField()
-    end_date = models.DateField(null=True, blank=True)
-    description = models.TextField(blank=True)
+   Data Models (Based on Frontend Requirements)
 
-class Certification(models.Model):
-    """Professional certifications"""
-    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='certifications')
-    name = models.CharField(max_length=200)
-    issuing_organization = models.CharField(max_length=200)
-    issue_date = models.DateField()
-    expiry_date = models.DateField(null=True, blank=True)
-    credential_id = models.CharField(max_length=200, blank=True)
-    credential_url = models.URLField(blank=True)
-```
-
-### Projects App
+### User Model (users/models.py)
 
 ```python
-# apps/projects/models.py
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
+class User(AbstractUser):
+    """Custom user model"""
+    email = models.EmailField(unique=True)
+    user_role = models.CharField(
+        max_length=20,
+        choices=[
+            ('expert', 'Expert'),
+            ('company', 'Company'),
+            ('donor', 'Donor')
+        ],
+        default='expert'
+    )
+    
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['username']
+    
+    def __str__(self):
+        return self.email
+```
+
+### Expert Profile (experts/models.py)
+
+```python
+import secrets
+from django.db import models
+from users.models import User
+
+def generate_oxid():
+    """Generate unique OXID like OX-839210"""
+    return f"OX-{secrets.randbelow(900000) + 100000}"
+
+class Expert(models.Model):
+    """Expert profile with OXID"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='expert_profile')
+    oxid = models.CharField(max_length=20, unique=True, default=generate_oxid)
+    name = models.CharField(max_length=200)
+    title = models.CharField(max_length=200)
+    bio = models.TextField()
+    email = models.EmailField()
+    location = models.CharField(max_length=200)
+    avatar = models.ImageField(upload_to='avatars/', blank=True)
+    skills = models.JSONField(default=list)  # ["Urban Planning", "GIS"]
+    
+    certification_status = models.CharField(
+        max_length=20,
+        choices=[
+            ('pending', 'Pending'),
+            ('certified', 'Certified'),
+            ('rejected', 'Rejected')
+        ],
+        default='pending'
+    )
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.name} ({self.oxid})"
+
+class Education(models.Model):
+    """Educational background"""
+    expert = models.ForeignKey(Expert, on_delete=models.CASCADE, related_name='education')
+    degree = models.CharField(max_length=200)
+    institution = models.CharField(max_length=200)
+    year = models.CharField(max_length=10)
+    
+    def __str__(self):
+        return f"{self.degree} - {self.institution}"
+```
+
+### Project Model (projects/models.py)
+
+```python
+from django.db import models
+from experts.models import Expert
 
 class Project(models.Model):
     """Portfolio project"""
-    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='projects')
+    expert = models.ForeignKey(Expert, on_delete=models.CASCADE, related_name='projects')
     title = models.CharField(max_length=200)
     description = models.TextField()
-    thumbnail = models.ImageField(upload_to='projects/thumbnails/')
-    client_name = models.CharField(max_length=200, blank=True)
-    project_url = models.URLField(blank=True)
-    github_url = models.URLField(blank=True)
-    start_date = models.DateField()
-    end_date = models.DateField(null=True, blank=True)
-    is_featured = models.BooleanField(default=False)
-    views_count = models.PositiveIntegerField(default=0)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-class ProjectMedia(models.Model):
-    """Project images/videos"""
-    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='media')
-    file = models.FileField(upload_to='projects/media/')
-    media_type = models.CharField(max_length=10, choices=[
-        ('image', 'Image'),
-        ('video', 'Video')
-    ])
-    caption = models.CharField(max_length=500, blank=True)
-    order = models.PositiveIntegerField(default=0)
-
-class Tag(models.Model):
-    """Tags for projects"""
-    name = models.CharField(max_length=50, unique=True)
+    category = models.CharField(max_length=100)
+    date = models.CharField(max_length=50)  # "2018-2020" format
+    skills = models.JSONField(default=list)  # ["GIS", "Community Engagement"]
+    image_url = models.ImageField(upload_to='projects/', blank=True)
     
-class ProjectTag(models.Model):
-    """Many-to-many relationship between projects and tags"""
-    project = models.ForeignKey(Project, on_delete=models.CASCADE)
-    tag = models.ForeignKey(Tag, on_delete=models.CASCADE)
-```
-
-### Reviews App
-
-```python
-# apps/reviews/models.py
-
-class Review(models.Model):
-    """Review for an expert"""
-    reviewer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_given')
-    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='reviews_received')
-    rating = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
-    title = models.CharField(max_length=200)
-    comment = models.TextField()
-    project = models.ForeignKey(Project, on_delete=models.SET_NULL, null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
-    class Meta:
-        unique_together = ['reviewer', 'profile']
-```
-
-### Messaging App
-
-```python
-# apps/messaging/models.py
-
-class Conversation(models.Model):
-    """Chat conversation between users"""
-    participants = models.ManyToManyField(User, related_name='conversations')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-class Message(models.Model):
-    """Individual message"""
-    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
-    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='messages_sent')
-    content = models.TextField()
-    attachment = models.FileField(upload_to='messages/', blank=True)
-    is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        ordering = ['created_at']
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return self.title
 ```
 
-### Notifications App
+### Job Board Models (jobs/models.py)
 
 ```python
-# apps/notifications/models.py
+from django.db import models
+from users.models import User
 
-class Notification(models.Model):
-    """User notifications"""
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
-    notification_type = models.CharField(max_length=50, choices=[
-        ('message', 'New Message'),
-        ('review', 'New Review'),
-        ('profile_view', 'Profile View'),
-        ('project_like', 'Project Like'),
-        ('follow', 'New Follower')
-    ])
+class JobPost(models.Model):
+    """Job/opportunity posting"""
+    posted_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='posted_jobs')
     title = models.CharField(max_length=200)
-    message = models.TextField()
-    link = models.CharField(max_length=500, blank=True)
-    is_read = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
+    description = models.TextField()
+    job_type = models.CharField(
+        max_length=20,
+        choices=[
+            ('opportunity', 'Opportunity'),
+            ('proposal', 'Proposal'),
+            ('consulting', 'Consulting')
+        ]
+    )
+    required_skills = models.JSONField(default=list, blank=True)
+    location = models.CharField(max_length=200)
+    budget_min = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    budget_max = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    duration = mo(Matching Frontend)
+
+### Authentication
+```
+POST   /api/auth/register/         # Register {name, email, title, password, user_role}
+POST   /api/auth/login/            # Login {email, password} -> returns JWT
+POST   /api/auth/refresh/          # Refresh JWT token
+GET    /api/auth/me/               # Get current user info
+POST   /api/auth/logout/           # Logout
 ```
 
-## API Endpoints Structure
-
-### Authentication & Users
+### Experts (Profiles)
 ```
-POST   /api/v1/auth/register/              # Register new user
-POST   /api/v1/auth/login/                 # Login (JWT)
-POST   /api/v1/auth/logout/                # Logout
-POST   /api/v1/auth/refresh/               # Refresh token
-POST   /api/v1/auth/password/reset/        # Request password reset
-POST   /api/v1/auth/password/reset/confirm/# Confirm password reset
-GET    /api/v1/auth/verify-email/{key}/    # Verify email
+GET    /api/experts/               # List all experts (public, with search)
+GET    /api/experts/{oxid}/        # Get expert by OXID (public)
+POST   /api/experts/               # Create expert profile (authenticated)
+PATCH  /api/experts/{oxid}/        # Update expert profile (own only)
+DELETE /api/experts/{oxid}/        # Delete expert profile
 
-GET    /api/v1/users/me/                   # Current user
-PATCH  /api/v1/users/me/                   # Update current user
-DELETE /api/v1/users/me/                   # Delete account
-```
-
-### Profiles
-```
-GET    /api/v1/profiles/                   # List profiles (with filters)
-GET    /api/v1/profiles/{id}/              # Profile detail
-POST   /api/v1/profiles/                   # Create profile
-PATCH  /api/v1/profiles/{id}/              # Update profile
-DELETE /api/v1/profiles/{id}/              # Delete profile
-
-POST   /api/v1/profiles/{id}/skills/       # Add skill
-PATCH  /api/v1/profiles/{id}/skills/{sid}/ # Update skill
-DELETE /api/v1/profiles/{id}/skills/{sid}/ # Delete skill
-
-POST   /api/v1/profiles/{id}/experiences/  # Add experience
-PATCH  /api/v1/profiles/{id}/experiences/{eid}/ # Update
-DELETE /api/v1/profiles/{id}/experiences/{eid}/ # Delete
-
-POST   /api/v1/profiles/{id}/education/    # Add education
-PATCH  /api/v1/profiles/{id}/education/{eid}/   # Update
-DELETE /api/v1/profiles/{id}/education/{eid}/   # Delete
-
-POST   /api/v1/profiles/{id}/certifications/    # Add certification
-PATCH  /api/v1/profiles/{id}/certifications/{cid}/ # Update
-DELETE /api/v1/profiles/{id}/certifications/{cid}/ # Delete
+POST   /api/experts/avatar/        # Upload avatar (multipart/form-data)
+GET    /api/experts/{oxid}/cv/     # Generate and download CV (PDF)
 ```
 
 ### Projects
 ```
-GET    /api/v1/projects/                   # List projects
-GET    /api/v1/projects/{id}/              # Project detail
-POST   /api/v1/projects/                   # Create project
-PATCH  /api/v1/projects/{id}/              # Update project
-DELETE /api/v1/projects/{id}/              # Delete project
-
-POST   /api/v1/projects/{id}/media/        # Add media
-DELETE /api/v1/projects/{id}/media/{mid}/  # Delete media
+GET    /api/projects/              # List all projects (public)
+GET    /api/projects/{id}/         # Get project detail  
+POST   /api/projects/              # Create project (authenticated)
+PATCH  /api/projects/{id}/         # Update project (owner only)
+DELETE /api/projects/{id}/         # Delete project (owner only)
 ```
 
-### Reviews
+### Jobs
 ```
-GET    /api/v1/reviews/                    # List reviews
-POST   /api/v1/reviews/                    # Create review
-GET    /api/v1/reviews/{id}/               # Review detail
-PATCH  /api/v1/reviews/{id}/               # Update review
-DELETE /api/v1/reviews/{id}/               # Delete review
-GET    /api/v1/profiles/{id}/reviews/      # Profile reviews
-```
+GET    /api/jobs/                  # List all jobs
+GET    /api/jobs/{id}/             # Get job detail
+POST   /api/jobs/                  # Post a job (authenticated)
+PATCH  /api/jobs/{id}/             # Update job (owner only)
+DELETE /api/jobs/{id}/             # Delete job (owner only)
 
-### Messaging
-```
-GET    /api/v1/conversations/              # List conversations
-POST   /api/v1/conversations/              # Create conversation
-GET    /api/v1/conversations/{id}/         # Conversation detail
-GET    /api/v1/conversations/{id}/messages/ # Messages
-POST   /api/v1/conversations/{id}/messages/ # Send message
-PATCH  /api/v1/messages/{id}/read/         # Mark as read
-
-WS     /ws/chat/{conversation_id}/         # WebSocket for real-time
-```
-
-### Notifications
-```
-GET    /api/v1/notifications/              # List notifications
-PATCH  /api/v1/notifications/{id}/read/    # Mark as read
-PATCH  /api/v1/notifications/read-all/     # Mark all as read
-DELETE /api/v1/notifications/{id}/         # Delete notification
+POST   /api/jobs/{id}/apply/       # Apply to a job
+GET    /api/jobs/{id}/applications/# Get applications for a job (owner only)
+GET    /api/applications/me/       # Get my applications
 ```
 
 ### Search
 ```
-GET    /api/v1/search/                     # Global search
-GET    /api/v1/search/profiles/            # Search profiles
-GET    /api/v1/search/projects/            # Search projects
-GET    /api/v1/search/suggest/             # Autocomplete suggestions
-```
-
-### Analytics
-```
-GET    /api/v1/analytics/profile/          # Profile analytics
-GET    /api/v1/analytics/projects/         # Projects analytics
-POST   /api/v1/analytics/track-view/       # Track view
-```
-
-## Configuration Files
-
-### Settings Structure (config/settings/base.py)
-
-```python
-from pathlib import Path
-from decouple import config
-from datetime import timedelta
-
+GET    /api/search/?q=query        # Search experts (name, title, skills, OXID)
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 # Security
@@ -719,36 +590,16 @@ python manage.py runserver
 ### 6. Optional Services (Add Later)
 
 ```bash
-# For real-time messaging
-redis-server
+python manage.py startapp users
+python manage.py startapp experts
+python manage.py startapp projects
+python manage.py startapp jobs
 
-# For background tasks
-celery -A config worker -l info
-celery -A config beat -l info
-```
-
-## Key Features Implementation
-
-### 1. Real-time Messaging (Channels)
-
-```python
-# apps/messaging/consumers.py
-from channels.generic.websocket import AsyncJsonWebsocketConsumer
-
-class ChatConsumer(AsyncJsonWebsocketConsumer):
-    async def connect(self):
-        self.conversation_id = self.scope['url_route']['kwargs']['conversation_id']
-        self.room_group_name = f'chat_{self.conversation_id}'
-        
-        await self.channel_layer.group_add(
-            self.room_group_name,
-            self.channel_name
-        )
-        await self.accept()
-    
-    async def receive_json(self, content):
-        message = content['message']
-        
+# Create environment file
+cat > .env << EOF
+SECRET_KEY=$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
         # Save to database
         await self.save_message(message)
         
@@ -834,42 +685,53 @@ class ProfileView(models.Model):
    - Encrypted sensitive fields
    - Input validation and sanitization
    - CORS configuration
-   Implementation Checklist
 
-### Phase 1: Foundation
-- [ ] Create Django project and apps
-- [ ] Configure settings and environment variables
-- [ ] Set up User model with JWT authentication
-- [ ] Create admin interface
-- [ ] Set up API documentation (drf-spectacular)
+## Implementation Checklist
 
-### Phase 2: Core Models
-- [ ] Implement Profile model with skills, experience, education
-- [ ] Create Project model for portfolio showcase
-- [ ] Add file upload for avatars and project images
-- [ ] Set up model relationships and validations
+### Phase 1: Setup & Authentication (Week 1)
+- [ ] Create Django project structure
+- [ ] Configure settings and CORS
+- [ ] Create User model with user_role field
+- [ ] Implement JWT authentication (login, register, refresh)
+- [ ] Set up admin panel
+- [ ] Test auth endpoints
 
-### Phase 3: API Development
-- [ ] Build authentication endpoints (register, login, refresh)
-- [ ] Create Profile CRUD endpoints
-- [ ] Implement Project CRUD endpoints
-- [ ] Add filtering and search functionality
-- [ ] Write API tests
+### Phase 2: Expert Profiles (Week 1-2)
+- [ ] Create Expert model with OXID generation
+- [ ] Create Education model
+- [ ] Build Expert CRUD API endpoints
+- [ ] Implement avatar upload endpoint
+- [ ] Add search functionality (name, title, skills, OXID)
+- [ ] Test profile creation and updates
 
-### Phase 4: Advanced Features
-- [ ] Implement Review and Rating system
-- [ ] Add real-time messaging (Channels + WebSocket)
-- [ ] Create notification system (Celery tasks)
-- [ ] Build analytics tracking
-- [ ] Add advanced search and filters
+### Phase 3: Projects Portfolio (Week 2)
+- [ ] Create Project model
+- [ ] Build Project CRUD API endpoints
+- [ ] Implement project image upload
+- [ ] Link projects to experts
+- [ ] Test project showcase
 
-### Phase 5: Production Ready
-- [ ] Migrate to PostgreSQL database
-- [ ] Set up Redis for caching and real-time
-- [ ] Configure cloud storage (AWS S3)
-- [ ] Add security features (rate limiting, HTTPS)
-- [ ] Set up monitoring and logging
-- [ ] Deploy to production server
+### Phase 4: Job Board (Week 2-3)
+- [ ] Create JobPost model
+- [ ] Create JobApplication model
+- [ ] Build job posting endpoints  
+- [ ] Implement job application system
+- [ ] Add job filtering and search
+- [ ] Test job flow
+
+### Phase 5: CV Generation (Week 3)
+- [ ] Create CV PDF template
+- [ ] Implement CV generation endpoint
+- [ ] Include expert data, education, projects
+- [ ] Test CV download
+
+### Phase 6: Polish & Deploy (Week 3-4)
+- [ ] Add validation and error handling
+- [ ] Write unit tests
+- [ ] Set up API documentation
+- [ ] Deploy backend
+- [ ] Connect with frontend
+
 ## Testing Strategy
 
 ```python
@@ -1043,12 +905,14 @@ LOGGING = {
 ## API Documentation
 
 Access comprehensive API documentation at:
-- **Swagger UI**: `/api/schema/swagger-ui/`
-- **ReDoc**: `/api/schema/redoc/`
-- **OpenAPI Schema**: `/api/schema/`
+- **Swagger UI**: http://localhost:8000/api/schema/swagger-ui/
+- **ReDoc**: http://localhost:8000/api/schema/redoc/
 
 ---
 
-**Last Updated**: February 6, 2026
-**Django Version**: 5.x
-**Python Version**: 3.12+
+**Project**: Expert-Showcase Backend (Urban Track AI)  
+**Frontend**: React + TypeScript + Vite  
+**Last Updated**: February 6, 2026  
+**Django Version**: 5.1.5  
+**Python Version**: 3.12  
+**Status**: Ready to implement
