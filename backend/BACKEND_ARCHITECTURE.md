@@ -1,23 +1,23 @@
 # Expert-Showcase Backend Architecture
 
 ## Overview
-This document describes the complete Django backend structure for the Expert-Showcase platform - a professional networking and showcase platform.
+Complete Django backend for Expert-Showcase - a professional networking platform where experts showcase their portfolios, receive reviews, and connect with clients.
 
 ## Technology Stack
 
 ### Core Framework
-- **Django 5.x** - Main web framework
-- **Django REST Framework (DRF)** - API development
-- **PostgreSQL** - Primary database
+- **Django 5.1.5** - Web framework
+- **Django REST Framework 3.15.2** - RESTful API
+- **PostgreSQL** - Production database (SQLite for development)
 
 ### Key Features & Libraries
-- **Authentication**: JWT (simplejwt) + django-allauth
+- **Authentication**: JWT (djangorestframework-simplejwt)
 - **Real-time**: Django Channels + Redis
-- **Background Tasks**: Celery + django-celery-beat
+- **Background Tasks**: Celery + django-celery-beat  
 - **File Storage**: Pillow + django-storages
 - **API Documentation**: drf-spectacular
-- **History Tracking**: django-simple-history
-- **Security**: django-ratelimit, django-encrypted-model-fields
+- **Filtering**: django-filter
+- **Security**: django-ratelimit, CORS handling
 
 ## Project Structure
 
@@ -443,10 +443,19 @@ POST   /api/v1/analytics/track-view/       # Track view
 
 ## Configuration Files
 
-### Settings Structure
+### Settings Structure (config/settings/base.py)
 
 ```python
-# config/settings/base.py
+from pathlib import Path
+from decouple import config
+from datetime import timedelta
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+# Security
+SECRET_KEY = config('SECRET_KEY')
+DEBUG = config('DEBUG', default=False, cast=bool)
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -455,22 +464,19 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'django.contrib.sites',
     
     # Third party
     'rest_framework',
     'rest_framework_simplejwt',
     'corsheaders',
     'django_filters',
-    'channels',
-    'celery',
-    'django_celery_beat',
-    'allauth',
-    'allauth.account',
-    'allauth.socialaccount',
-    'simple_history',
     'drf_spectacular',
-    'phonenumber_field',
+    'debug_toolbar',
+    
+    # Real-time & tasks (add later)
+    # 'channels',
+    # 'celery',
+    # 'django_celery_beat',
     
     # Local apps
     'apps.users',
@@ -478,20 +484,30 @@ INSTALLED_APPS = [
     'apps.projects',
     'apps.reviews',
     'apps.messaging',
-    'apps.notifications',
-    'apps.search',
-    'apps.analytics',
-    'core',
-]
+# Database
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+    # For production PostgreSQL:
+    # 'ENGINE': 'django.db.backends.postgresql',
+    # 'NAME': config('DB_NAME'),
+    # 'USER': config('DB_USER'),
+    # 'PASSWORD': config('DB_PASSWORD'),
+    # 'HOST': config('DB_HOST', default='localhost'),
+    # 'PORT': config('DB_PORT', default='5432'),
+}
 
+# REST Framework
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticated',
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     ],
-    'DEFAULT_PAGINATION_CLASS': 'core.pagination.CustomPagination',
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
@@ -499,6 +515,51 @@ REST_FRAMEWORK = {
         'rest_framework.filters.OrderingFilter',
     ],
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# JWT Settings
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+}
+
+# CORS Settings
+CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='').split(',')
+CORS_ALLOW_CREDENTIALS = True
+ Core
+SECRET_KEY=your-django-secret-key-here
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# Database (SQLite - default for development)
+# No config needed for SQLite
+# For PostgreSQL production:
+# DB_NAME=expert_showcase
+# DB_USER=postgres
+# DB_PASSWORD=your_password
+# DB_HOST=localhost
+# DB_PORT=5432
+
+# CORS (Frontend URLs)
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+
+# Optional: Email (configure later)
+# EMAIL_HOST=smtp.gmail.com
+# EMAIL_PORT=587
+# EMAIL_HOST_USER=your-email@gmail.com
+# EMAIL_HOST_PASSWORD=your-app-password
+
+# Optional: Redis (for real-time features)
+# REDIS_URL=redis://localhost:6379/0
+
+# Optional: AWS S3 (for production file storage)
+# USE_S3=False
+# AWS_ACCESS_KEY_ID=
+# AWS_SECRET_ACCESS_KEY=
+# AWS_STORAGE_BUCKET_NAME= = ['json']
+CELERY_TASK_SERIALIZER = 'jsonapi.AutoSchema',
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
         'rest_framework.throttling.UserRateThrottle'
@@ -573,75 +634,97 @@ SENTRY_DSN=
 RATELIMIT_ENABLE=True
 ```
 
-## Setup Instructions
+## Quick Start Guide
 
-### 1. Create Virtual Environment
+### 1. Initial Setup
 
 ```bash
+# Navigate to project
+cd /home/destin-biringanine/Projets/Expert-Showcase
+
+# Activate virtual environment (already exists)
+source env/bin/activate
+
+# Navigate to backend
 cd backend
-python3 -m venv env
-source env/bin/activate  # On Windows: env\Scripts\activate
-```
 
-### 2. Install Dependencies
-
-```bash
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-### 3. Environment Configuration
+### 2. Create Django Project
 
 ```bash
-cp .env.example .env
-# Edit .env with your configuration
+# Create main config directory
+django-admin startproject config .
+
+# Create apps directory
+mkdir -p apps
+
+# Create individual apps
+python manage.py startapp users apps/users
+python manage.py startapp profiles apps/profiles
+python manage.py startapp projects apps/projects
+python manage.py startapp reviews apps/reviews
+python manage.py startapp messaging apps/messaging
+python manage.py startapp notifications apps/notifications
+python manage.py startapp search apps/search
+python manage.py startapp analytics apps/analytics
+
+# Create core utilities
+mkdir core
+touch core/__init__.py core/base_models.py core/permissions.py core/pagination.py
+```
+
+### 3. Configure Settings
+
+```bash
+# Create settings directory
+mkdir config/settings
+touch config/settings/{__init__.py,base.py,development.py,production.py}
+
+# Create environment file
+cat > .env << EOF
+SECRET_KEY=$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+DATABASE_URL=sqlite:///db.sqlite3
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+EOF
 ```
 
 ### 4. Database Setup
 
 ```bash
-# Create PostgreSQL database
-createdb expert_showcase
-
-# Run migrations
+# Apply migrations
 python manage.py makemigrations
 python manage.py migrate
+
+# Create superuser
+python manage.py createsuperuser --email admin@example.com --username admin
 ```
 
-### 5. Create Superuser
+### 5. Run Development Server
 
 ```bash
-python manage.py createsuperuser
-```
-
-### 6. Start Redis (for Channels & Celery)
-
-```bash
-redis-server
-```
-
-### 7. Start Celery Worker
-
-```bash
-celery -A config worker -l info
-```
-
-### 8. Start Celery Beat (for scheduled tasks)
-
-```bash
-celery -A config beat -l info
-```
-
-### 9. Run Development Server
-
-```bash
+# Start Django server
 python manage.py runserver
+
+# Access endpoints:
+# Admin: http://localhost:8000/admin/
+# API: http://localhost:8000/api/
+# Docs: http://localhost:8000/api/schema/swagger-ui/
 ```
 
-### 10. Access API Documentation
+### 6. Optional Services (Add Later)
 
-```
-http://localhost:8000/api/schema/swagger-ui/
-http://localhost:8000/api/schema/redoc/
+```bash
+# For real-time messaging
+redis-server
+
+# For background tasks
+celery -A config worker -l info
+celery -A config beat -l info
 ```
 
 ## Key Features Implementation
@@ -751,20 +834,42 @@ class ProfileView(models.Model):
    - Encrypted sensitive fields
    - Input validation and sanitization
    - CORS configuration
-   - CSRF protection
+   Implementation Checklist
 
-3. **File Uploads**
-   - File type validation
-   - File size limits
-   - Virus scanning (optional)
-   - Secure storage
+### Phase 1: Foundation
+- [ ] Create Django project and apps
+- [ ] Configure settings and environment variables
+- [ ] Set up User model with JWT authentication
+- [ ] Create admin interface
+- [ ] Set up API documentation (drf-spectacular)
 
-4. **API Security**
-   - Throttling/rate limiting
-   - Request validation
-   - Error handling (don't expose sensitive info)
-   - HTTPS in production
+### Phase 2: Core Models
+- [ ] Implement Profile model with skills, experience, education
+- [ ] Create Project model for portfolio showcase
+- [ ] Add file upload for avatars and project images
+- [ ] Set up model relationships and validations
 
+### Phase 3: API Development
+- [ ] Build authentication endpoints (register, login, refresh)
+- [ ] Create Profile CRUD endpoints
+- [ ] Implement Project CRUD endpoints
+- [ ] Add filtering and search functionality
+- [ ] Write API tests
+
+### Phase 4: Advanced Features
+- [ ] Implement Review and Rating system
+- [ ] Add real-time messaging (Channels + WebSocket)
+- [ ] Create notification system (Celery tasks)
+- [ ] Build analytics tracking
+- [ ] Add advanced search and filters
+
+### Phase 5: Production Ready
+- [ ] Migrate to PostgreSQL database
+- [ ] Set up Redis for caching and real-time
+- [ ] Configure cloud storage (AWS S3)
+- [ ] Add security features (rate limiting, HTTPS)
+- [ ] Set up monitoring and logging
+- [ ] Deploy to production server
 ## Testing Strategy
 
 ```python
@@ -797,11 +902,97 @@ class ProfileTestCase(APITestCase):
 - [ ] Set up static/media file storage (S3)
 - [ ] Configure HTTPS
 - [ ] Set up Sentry for error tracking
-- [ ] Configure scheduled tasks (Celery Beat)
-- [ ] Set up database backups
-- [ ] Configure logging
-- [ ] Set up monitoring (e.g., New Relic, DataDog)
-- [ ] Load test critical endpoints
+## Development Workflow
+
+### Creating a New App
+
+```bash
+# 1. Create app
+python manage.py startapp <appname> apps/<appname>
+
+# 2. Add to INSTALLED_APPS in config/settings/base.py
+INSTALLED_APPS = [
+    # ...
+    'apps.<appname>',
+]
+
+# 3. Create models in apps/<appname>/models.py
+# 4. Create serializers in apps/<appname>/serializers.py
+# 5. Create views in apps/<appname>/views.py
+# 6. Create URLs in apps/<appname>/urls.py
+# 7. Include URLs in config/urls.py
+
+# 8. Run migrations
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+python manage.py test
+
+# Run specific app tests
+python manage.py test apps.users
+
+# With pytest
+pytest
+pytest apps/users/tests/
+
+# With coverage
+pytest --cov=apps --cov-report=html
+```
+
+### Common Commands
+
+```bash
+# Create migrations
+python manage.py makemigrations
+
+# Apply migrations
+python manage.py migrate
+
+# Create superuser
+python manage.py createsuperuser
+
+# Run development server
+python manage.py runserver
+
+# Django shell
+python manage.py shell
+
+# Collect static files
+python manage.py collectstatic
+
+# Database shell
+python manage.py dbshell
+```
+
+## Troubleshooting
+
+### Issue: Import errors after creating apps
+**Solution**: Make sure each app directory has `__init__.py` and is listed in INSTALLED_APPS
+
+### Issue: Static files not loading
+**Solution**: Run `python manage.py collectstatic` and check STATIC_ROOT setting
+
+### Issue: CORS errors from frontend
+**Solution**: Verify CORS_ALLOWED_ORIGINS includes your frontend URL
+
+### Issue: JWT authentication not working
+**Solution**: Check Authorization header format: `Bearer <token>`
+
+### Issue: File upload errors
+**Solution**: Ensure MEDIA_ROOT and MEDIA_URL are properly configured and directory exists
+
+---
+
+**Project**: Expert-Showcase Backend
+**Last Updated**: February 6, 2026
+**Django Version**: 5.1.5
+**Python Version**: 3.12
+**Status**: Ready for developmentendpoints
 
 ## Performance Optimization
 
