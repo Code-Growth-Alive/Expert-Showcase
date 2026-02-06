@@ -1,52 +1,67 @@
+# ===================================
+# MVP REQUIREMENTS - Minimal Setup
+# ===================================
+
 # Core Django
-Django
-djangorestframework
-django-cors-headers
+Django==5.1.5
+djangorestframework==3.15.2
+django-cors-headers==4.7.0
 
 # Authentication
-djangorestframework-simplejwt
-django-allauth
+djangorestframework-simplejwt==5.4.1
 
-# Database
-django-filter
-sqlalchemy
-python-decouple
+# Configuration
+python-decouple==3.8
 
-# Geolocation
-django-phonenumber-field
-phonenumbers
+# File Upload
+Pillow==11.1.0
 
-# Real-time & Background Tasks
-channels
-channels-redis
-celery
-django-celery-beat
-redis
+# API Documentation
+drf-spectacular==0.28.0
 
-# History Tracking
-django-simple-history
+# Development
+django-debug-toolbar==4.4.0
 
-# File Upload & Storage
-Pillow
-django-storages
+# Testing
+pytest==8.3.5
+pytest-django==4.9.0
 
-# Payment Integration
-# stripe
 
-# Notifications - Only internal app notifications (Twilio & Firebase removed)
-# twilio
-# firebase-admin
+# ===================================
+# FUTURE FEATURES (Commented Out)
+# Uncomment when needed for scaling
+# ===================================
 
-# Monitoring & Logging
-django-debug-toolbar
-sentry-sdk
+# # Advanced Authentication
+# django-allauth
 
-# Security
-django-ratelimit
-django-encrypted-model-fields
+# # Database & Filtering
+# django-filter
+# sqlalchemy
 
-# Documentation
-drf-spectacular
+# # Geolocation
+# django-phonenumber-field
+# phonenumbers
+
+# # Real-time & Background Tasks
+# channels
+# channels-redis
+# celery
+# django-celery-beat
+# redis
+
+# # History Tracking
+# django-simple-history
+
+# # Cloud Storage
+# django-storages
+
+# # Monitoring & Logging
+# sentry-sdk
+
+# # Security (Advanced)
+# django-ratelimit
+# django-encrypted-model-fields
 
 # Testing
 pytest
