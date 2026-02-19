@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ expert.name }} - Expert Profile{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-secondary/10 pb-20">
+    <!-- Header Profile Section -->
+    <div class="bg-background border-b shadow-sm">
+        <div class="container px-4 md:px-6 py-12">
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="w-32 h-32 md:w-48 md:h-48 rounded-xl overflow-hidden border-4 border-background shadow-lg shrink-0">
+                    <img 
+                        src="{{ expert.avatar|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:expert.name }}" 
+                        alt="{{ expert.name }}"
+                        class="w-full h-full object-cover"
+                    />
+                </div>
+                <div class="flex-1 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-3xl md:text-4xl font-serif font-bold text-foreground">
+                                {{ expert.name }}
+                            </h1>
+                            <p class="text-xl text-primary font-medium mt-1">{{ expert.title }}</p>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="badge badge-accent px-3 py-1 text-sm font-mono tracking-wider">
+                                {{ expert.oxid }}
+                            </span>
+                            <span class="text-xs text-muted-foreground mt-1">Verified Expert ID</span>
+                            <div class="mt-3 flex gap-2 items-center">
+                                {% if expert.id == user.id %}
+                                <a href="{% url 'expert_edit' expert.oxid %}" class="btn btn-secondary text-sm px-3 py-1">
+                                    <i data-lucide="edit-2" class="mr-2 h-4 w-4"></i> Edit Profile
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'expert_cv' expert.oxid %}" target="_blank" class="btn btn-outline text-sm px-3 py-1">
+                                    <i data-lucide="download" class="mr-2 h-4 w-4"></i> Download CV
+                                </a>
+                                <a href="{% url 'expert_cv' expert.oxid %}" target="_blank" class="btn btn-ghost text-sm px-3 py-1">
+                                    Preview CV
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-muted-foreground max-w-2xl leading-relaxed">
+                        {{ expert.bio }}
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 items-center text-sm text-muted-foreground">
+                        {% if expert.location %}
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="map-pin" class="h-4 w-4"></i>
+                            {{ expert.location }}
+                        </span>
+                        {% endif %}
+                        {% if expert.email %}
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="mail" class="h-4 w-4"></i>
+                            {{ expert.email }}
+                        </span>
+                        {% endif %}
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="calendar" class="h-4 w-4"></i>
+                            Member since {{ expert.created_at|date:"F Y" }}
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in expert.skills %}
+                        <span class="badge badge-secondary">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Section -->
+    <div class="container px-4 md:px-6 py-12">
+        <div class="mb-8">
+            <h2 class="text-2xl font-serif font-bold mb-2">Verified Projects</h2>
+            <p class="text-muted-foreground">Professional contributions and completed works</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for project in projects %}
+            <div class="card overflow-hidden card-hover">
+                {% if project.imageUrl %}
+                <div class="h-48 overflow-hidden bg-muted">
+                    <img 
+                        src="{{ project.imageUrl }}" 
+                        alt="{{ project.title }}"
+                        class="w-full h-full object-cover"
+                    />
+                </div>
+                {% endif %}
+                <div class="p-6">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <h3 class="font-bold text-lg">{{ project.title }}</h3>
+                        <span class="badge badge-outline text-xs whitespace-nowrap">{{ project.category }}</span>
+                    </div>
+                    <p class="text-sm text-muted-foreground line-clamp-3 mb-4">
+                        {{ project.description }}
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        {% for skill in project.skills %}
+                        <span class="badge badge-secondary text-xs">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                        <i data-lucide="calendar" class="h-3 w-3"></i>
+                        <span>{{ project.date }}</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-12 card">
+                <p class="text-muted-foreground">No projects added yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Accreditations Section -->
+    {% if expert.accreditations %}
+    <div class="container px-4 md:px-6 py-12">
+        <div class="mb-8">
+            <h2 class="text-2xl font-serif font-bold mb-2">Accreditations & Certifications</h2>
+            <p class="text-muted-foreground">Professional certifications and validations</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for acc in expert.accreditations %}
+            <div class="card p-4 flex items-center gap-4">
+                <div class="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
+                    <i data-lucide="award" class="h-6 w-6 text-accent"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold">{{ acc.title }}</h3>
+                    <p class="text-sm text-muted-foreground">{{ acc.organization }} • {{ acc.year }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}
