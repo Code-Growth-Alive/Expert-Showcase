@@ -220,11 +220,49 @@ def dashboard(request):
     if not user:
         return redirect('login')
     
-    # Get user's projects
-    projects = SAMPLE_PROJECTS.get(user.get('oxid'), [])
+    # Get or create Expert profile
+    try:
+        expert = Expert.objects.get(oxid=user.get('oxid'))
+    except Expert.DoesNotExist:
+        # Create expert profile if it doesn't exist
+        from users.models import User
+        try:
+            user_obj = User.objects.get(email=user.get('email'))
+            expert = Expert.objects.create(
+                user=user_obj,
+                oxid=user.get('oxid'),
+                name=user.get('name'),
+                title=user.get('title', 'Professional'),
+                email=user.get('email'),
+                bio=user.get('bio', ''),
+                location=user.get('location', ''),
+                skills=user.get('skills', []),
+                certification_status='certified'
+            )
+        except User.DoesNotExist:
+            messages.error(request, 'User account not found')
+            return redirect('login')
+    
+    # Get user's projects from database
+    projects = expert.projects.all()
+    
+    # Get CV components
+    education = expert.education.all()
+    experiences = expert.experiences.all()
+    certifications = expert.certifications.all()
+    languages = expert.languages.all()
+    publications = expert.publications.all()
+    awards = expert.awards.all()
     
     return render(request, 'dashboard.html', {
         'projects': projects,
+        'education': education,
+        'experiences': experiences,
+        'certifications': certifications,
+        'languages': languages,
+        'publications': publications,
+        'awards': awards,
+        'profile_views': expert.profile_views,
     })
 
 

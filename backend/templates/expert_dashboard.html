@@ -124,6 +124,213 @@
         {% endif %}
     </div>
 
+<!-- CV Components Section -->
+<div class="mt-16">
+    <h2 class="text-2xl font-serif font-bold mb-6">CV Components</h2>
+    
+    <!-- Education -->
+    <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="h-5 w-5 text-primary"></i>
+                Education
+            </h3>
+            <button onclick="openDialog('educationDialog')" class="btn btn-sm btn-outline">
+                <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                Add
+            </button>
+        </div>
+        {% if education %}
+        <div class="space-y-3">
+            {% for edu in education %}
+            <div class="flex items-start justify-between border-l-2 border-primary pl-4">
+                <div>
+                    <p class="font-medium">{{ edu.degree }}</p>
+                    <p class="text-sm text-muted-foreground">{{ edu.institution }} • {{ edu.year }}</p>
+                </div>
+                <form method="post" action="{% url 'delete_education' edu.id %}">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Delete this education entry?')" class="text-destructive hover:text-destructive/80">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-muted-foreground">No education entries yet.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Work Experience -->
+    <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i data-lucide="briefcase" class="h-5 w-5 text-primary"></i>
+                Work Experience
+            </h3>
+            <button onclick="openDialog('experienceDialog')" class="btn btn-sm btn-outline">
+                <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                Add
+            </button>
+        </div>
+        {% if experiences %}
+        <div class="space-y-3">
+            {% for exp in experiences %}
+            <div class="flex items-start justify-between border-l-2 border-primary pl-4">
+                <div>
+                    <p class="font-medium">{{ exp.title }}</p>
+                    <p class="text-sm text-muted-foreground">{{ exp.company }} • {{ exp.start_date }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date }}{% endif %}</p>
+                </div>
+                <form method="post" action="{% url 'delete_experience' exp.id %}">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Delete this experience?')" class="text-destructive hover:text-destructive/80">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-muted-foreground">No work experience yet.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Certifications -->
+    <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i data-lucide="award" class="h-5 w-5 text-primary"></i>
+                Certifications
+            </h3>
+            <button onclick="openDialog('certificationDialog')" class="btn btn-sm btn-outline">
+                <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                Add
+            </button>
+        </div>
+        {% if certifications %}
+        <div class="space-y-3">
+            {% for cert in certifications %}
+            <div class="flex items-start justify-between border-l-2 border-primary pl-4">
+                <div>
+                    <p class="font-medium">{{ cert.title }}</p>
+                    <p class="text-sm text-muted-foreground">{{ cert.organization }} • {{ cert.year }}</p>
+                </div>
+                <form method="post" action="{% url 'delete_certification' cert.id %}">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Delete this certification?')" class="text-destructive hover:text-destructive/80">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-muted-foreground">No certifications yet.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Languages -->
+    <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i data-lucide="globe" class="h-5 w-5 text-primary"></i>
+                Languages
+            </h3>
+            <button onclick="openDialog('languageDialog')" class="btn btn-sm btn-outline">
+                <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                Add
+            </button>
+        </div>
+        {% if languages %}
+        <div class="flex flex-wrap gap-3">
+            {% for lang in languages %}
+            <div class="flex items-center gap-2 px-3 py-2 border border-border rounded-lg">
+                <span class="font-medium">{{ lang.name }}</span>
+                <span class="text-sm text-muted-foreground">- {{ lang.get_proficiency_display }}</span>
+                <form method="post" action="{% url 'delete_language' lang.id %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Delete this language?')" class="text-destructive hover:text-destructive/80 ml-2">
+                        <i data-lucide="x" class="h-3 w-3"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-muted-foreground">No languages added yet.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Publications -->
+    <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i data-lucide="book-open" class="h-5 w-5 text-primary"></i>
+                Publications
+            </h3>
+            <button onclick="openDialog('publicationDialog')" class="btn btn-sm btn-outline">
+                <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                Add
+            </button>
+        </div>
+        {% if publications %}
+        <div class="space-y-3">
+            {% for pub in publications %}
+            <div class="flex items-start justify-between border-l-2 border-primary pl-4">
+                <div>
+                    <p class="font-medium">{{ pub.title }}</p>
+                    <p class="text-sm text-muted-foreground">{{ pub.publication }} ({{ pub.year }})</p>
+                </div>
+                <form method="post" action="{% url 'delete_publication' pub.id %}">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Delete this publication?')" class="text-destructive hover:text-destructive/80">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-muted-foreground">No publications yet.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Awards -->
+    <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i data-lucide="trophy" class="h-5 w-5 text-primary"></i>
+                Awards & Honors
+            </h3>
+            <button onclick="openDialog('awardDialog')" class="btn btn-sm btn-outline">
+                <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                Add
+            </button>
+        </div>
+        {% if awards %}
+        <div class="space-y-3">
+            {% for award in awards %}
+            <div class="flex items-start justify-between border-l-2 border-primary pl-4">
+                <div>
+                    <p class="font-medium">{{ award.title }}</p>
+                    <p class="text-sm text-muted-foreground">{{ award.issuer }} • {{ award.year }}</p>
+                </div>
+                <form method="post" action="{% url 'delete_award' award.id %}">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Delete this award?')" class="text-destructive hover:text-destructive/80">
+                        <i data-lucide="trash-2" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-muted-foreground">No awards yet.</p>
+        {% endif %}
+    </div>
+</div>
+
 <!-- Add Project Dialog -->
 <div id="addProjectDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeAddProjectDialog()">
     <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
