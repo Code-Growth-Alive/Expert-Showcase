@@ -134,20 +134,20 @@ SAMPLE_JOBS = [
 def home(request):
     """Home page with experts listing"""
     search_query = request.GET.get('search', '')
-    experts = SAMPLE_EXPERTS
+    
+    # Get certified experts from database
+    experts = Expert.objects.filter(certification_status='certified').order_by('-created_at')
     
     if search_query:
-        search_lower = search_query.lower()
-        experts = [
-            e for e in SAMPLE_EXPERTS
-            if search_lower in e['name'].lower()
-            or search_lower in e['title'].lower()
-            or search_lower in e['oxid'].lower()
-            or any(search_lower in skill.lower() for skill in e['skills'])
-        ]
+        experts = experts.filter(
+            Q(name__icontains=search_query) |
+            Q(title__icontains=search_query) |
+            Q(oxid__icontains=search_query) |
+            Q(bio__icontains=search_query)
+        )
     
     return render(request, 'home.html', {
-        'experts': experts,
+        'experts': experts[:6],  # Show first 6 experts on home page
         'search_query': search_query,
     })
 
