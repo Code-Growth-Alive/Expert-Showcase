@@ -2,32 +2,211 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CV - {{ user.name }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @page {
-            margin: 0.5cm;
+            margin: 1.5cm;
             size: A4;
         }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
         body {
-            font-family: system-ui, -apple-system, sans-serif;
-            line-height: 1.5;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
             color: #1a1a1a;
+            font-size: 11pt;
         }
-        .page-break {
-            page-break-after: always;
+        .container {
+            max-width: 100%;
         }
-        .avoid-break {
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            margin-bottom: 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+        }
+        .header-info {
+            flex: 1;
+        }
+        .header h1 {
+            font-size: 24pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .header .subtitle {
+            font-size: 13pt;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+        .header .oxid {
+            font-size: 10pt;
+            opacity: 0.75;
+        }
+        .cert-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: right;
+        }
+        .cert-badge .label {
+            font-size: 8pt;
+            opacity: 0.75;
+        }
+        .cert-badge .value {
+            font-weight: bold;
+            font-size: 11pt;
+        }
+        .section {
+            padding: 25px 30px;
+            border-bottom: 2px solid #e5e7eb;
             page-break-inside: avoid;
         }
-        .primary-bg {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        .section:last-child {
+            border-bottom: none;
+        }
+        .section-title {
+            font-size: 15pt;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 10pt;
+        }
+        .contact-item {
+            display: flex;
+            gap: 8px;
+        }
+        .contact-item .label {
+            font-weight: 600;
+        }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .skill-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .skill-bullet {
+            width: 6px;
+            height: 6px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+        .entry {
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 3px solid #667eea;
+            page-break-inside: avoid;
+        }
+        .entry:last-child {
+            margin-bottom: 0;
+        }
+        .entry-title {
+            font-weight: bold;
+            font-size: 12pt;
+            margin-bottom: 3px;
+        }
+        .entry-org {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .entry-detail {
+            color: #6b7280;
+            font-size: 10pt;
+            margin-bottom: 3px;
+        }
+        .entry-description {
+            color: #374151;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #f3f4f6;
+            color: #374151;
+            border-radius: 4px;
+            font-size: 9pt;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        .cert-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+        }
+        .cert-bullet {
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+        .lang-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        .lang-item {
+            page-break-inside: avoid;
+        }
+        .lang-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .lang-level {
+            color: #6b7280;
+            font-size: 10pt;
+        }
+        .footer {
+            background: #f9fafb;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10pt;
+        }
+        .footer-item .label {
+            color: #6b7280;
+            font-size: 8pt;
+            margin-bottom: 2px;
+        }
+        .footer-item .value {
+            font-weight: bold;
+        }
+        .bio-text {
+            color: #374151;
+            line-height: 1.7;
         }
     </style>
 </head>
-<body class="bg-white">
-    <div class="max-w-4xl mx-auto bg-white">
+<body>
+    <div class="container">
         <!-- Header -->
         <div class="primary-bg text-white p-8">
             <div class="flex items-center gap-6">
