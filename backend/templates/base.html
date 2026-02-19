@@ -92,11 +92,11 @@
                         </a>
                         <div class="relative group">
                             <button class="relative h-9 w-9 rounded-full border border-border overflow-hidden">
-                                <img src="{{ user.avatar|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:user.username }}" alt="{{ user.username }}" class="h-full w-full object-cover">
+                                <img src="{{ user.avatar|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:user.name }}" alt="{{ user.name }}" class="h-full w-full object-cover">
                             </button>
                             <div class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
                                 <div class="px-4 py-3 border-b border-border">
-                                    <p class="text-sm font-medium">{{ user.username }}</p>
+                                    <p class="text-sm font-medium">{{ user.name }}</p>
                                     <p class="text-xs text-muted-foreground font-mono mt-1">{{ user.oxid|default:'N/A' }}</p>
                                 </div>
                                 <div class="py-1">
