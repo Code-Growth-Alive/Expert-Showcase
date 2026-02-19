@@ -161,8 +161,11 @@ def login_view(request):
         # Simple demo authentication
         for expert in SAMPLE_EXPERTS:
             if expert['email'] == email:
-                # Store user info in session
-                request.session['user'] = expert
+                # Store user info in session (convert datetime to string)
+                user_data = expert.copy()
+                if isinstance(user_data.get('created_at'), datetime):
+                    user_data['created_at'] = user_data['created_at'].isoformat()
+                request.session['user'] = user_data
                 messages.success(request, 'Welcome back!')
                 return redirect('dashboard')
         
@@ -191,7 +194,7 @@ def register_view(request):
             'skills': [],
             'location': '',
             'projects_count': 0,
-            'created_at': timezone.now(),
+            'created_at': timezone.now().isoformat(),
             'user_role': user_role,
             'certification_status': 'pending',
         }
