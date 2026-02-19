@@ -162,18 +162,44 @@ def login_view(request):
         email = request.POST.get('email')
         password = request.POST.get('password')
         
-        # Simple demo authentication
-        for expert in SAMPLE_EXPERTS:
-            if expert['email'] == email:
-                # Store user info in session (convert datetime to string)
-                user_data = expert.copy()
-                if isinstance(user_data.get('created_at'), datetime):
-                    user_data['created_at'] = user_data['created_at'].isoformat()
+        # Try to find user in database first
+        try:
+            user_obj = User.objects.get(email=email)
+            try:
+                expert = Expert.objects.get(user=user_obj)
+                # Store user info in session
+                user_data = {
+                    'id': user_obj.id,
+                    'oxid': expert.oxid,
+                    'name': expert.name,
+                    'email': expert.email,
+                    'title': expert.title,
+                    'bio': expert.bio,
+                    'avatar': expert.avatar.url if expert.avatar else expert.avatar_url,
+                    'skills': expert.skills,
+                    'location': expert.location,
+                    'projects_count': expert.projects.count(),
+                    'created_at': expert.created_at.isoformat(),
+                    'user_role': 'expert',
+                    'certification_status': expert.certification_status,
+                }
                 request.session['user'] = user_data
                 messages.success(request, 'Welcome back!')
                 return redirect('dashboard')
-        
-        messages.error(request, 'Invalid credentials. Try elena@example.com or marcus@example.com')
+            except Expert.DoesNotExist:
+                messages.error(request, 'Expert profile not found for this user')
+        except User.DoesNotExist:
+            # Fallback to sample data for demo
+            for expert in SAMPLE_EXPERTS:
+                if expert['email'] == email:
+                    user_data = expert.copy()
+                    if isinstance(user_data.get('created_at'), datetime):
+                        user_data['created_at'] = user_data['created_at'].isoformat()
+                    request.session['user'] = user_data
+                    messages.success(request, 'Welcome back! (Demo mode)')
+                    return redirect('dashboard')
+            
+            messages.error(request, 'Invalid credentials. Try elena@example.com or register a new account')
     
     return render(request, 'login.html')
 
@@ -183,29 +209,63 @@ def register_view(request):
     if request.method == 'POST':
         name = request.POST.get('name')
         email = request.POST.get('email')
-        title = request.POST.get('title')
+        title = request.POST.get('title', 'Professional')
         user_role = request.POST.get('user_role', 'expert')
         
-        # Create new user (simplified)
-        new_user = {
-            'id': len(SAMPLE_EXPERTS) + 1,
-            'oxid': f'OX-{100000 + len(SAMPLE_EXPERTS)}',
-            'name': name,
-            'email': email,
-            'title': title,
-            'bio': '',
-            'avatar': f'https://api.dicebear.com/7.x/avataaars/svg?seed={name}',
-            'skills': [],
-            'location': '',
-            'projects_count': 0,
-            'created_at': timezone.now().isoformat(),
-            'user_role': user_role,
-            'certification_status': 'pending',
-        }
+        # Check if user already exists
+        if User.objects.filter(email=email).exists():
+            messages.error(request, 'Email already registered. Please login instead.')
+            return redirect('login')
         
-        request.session['user'] = new_user
-        messages.success(request, f'Account created! Your OXID is {new_user["oxid"]}')
-        return redirect('dashboard')
+        # Create User and Expert profile in database
+        try:
+            # Create User
+            user_obj = User.objects.create(
+                email=email,
+                name=name,
+                user_role=user_role
+            )
+            
+            # Generate unique OXID
+            oxid = f'OX-{100000 + user_obj.id}'
+            
+            # Create Expert profile
+            expert = Expert.objects.create(
+                user=user_obj,
+                oxid=oxid,
+                name=name,
+                email=email,
+                title=title,
+                bio='',
+                avatar_url=f'https://api.dicebear.com/7.x/avataaars/svg?seed={name}',
+                skills=[],
+                location='',
+                certification_status='certified'  # Auto-certify for demo
+            )
+            
+            # Store user info in session
+            new_user = {
+                'id': user_obj.id,
+                'oxid': expert.oxid,
+                'name': expert.name,
+                'email': expert.email,
+                'title': expert.title,
+                'bio': expert.bio,
+                'avatar': expert.avatar_url,
+                'skills': expert.skills,
+                'location': expert.location,
+                'projects_count': 0,
+                'created_at': expert.created_at.isoformat(),
+                'user_role': user_role,
+                'certification_status': expert.certification_status,
+            }
+            
+            request.session['user'] = new_user
+            messages.success(request, f'Account created! Your OXID is {expert.oxid}')
+            return redirect('dashboard')
+        except Exception as e:
+            messages.error(request, f'Error creating account: {str(e)}')
+            return redirect('register')
     
     return render(request, 'register.html')
 
@@ -450,8 +510,16 @@ def download_cv_pdf(request):
 
 def job_board(request):
     """Job board page"""
+    from jobs.models import JobPost
+    
+    # Get jobs from database, fallback to sample data if empty
+    jobs = JobPost.objects.filter(status='open').order_by('-created_at')
+    
+    if not jobs.exists():
+        jobs = SAMPLE_JOBS
+    
     return render(request, 'job_board.html', {
-        'jobs': SAMPLE_JOBS,
+        'jobs': jobs,
     })
 
 
@@ -469,23 +537,28 @@ def add_project(request):
         skills = request.POST.get('skills', '').split(',')
         skills = [s.strip() for s in skills if s.strip()]
         
-        # Create new project (in-memory for now)
-        new_project = {
-            'id': len(SAMPLE_PROJECTS.get(user.get('oxid'), [])) + 1,
-            'title': title,
-            'description': description,
-            'category': category,
-            'date': date,
-            'skills': skills,
-            'imageUrl': 'https://images.unsplash.com/photo-1590337129924-6f0db5ebe5ca?w=600',
-        }
+        # Get expert profile from database
+        try:
+            user_obj = User.objects.get(email=user.get('email'))
+            expert = Expert.objects.get(user=user_obj)
+            
+            # Create project in database
+            Project.objects.create(
+                expert=expert,
+                title=title,
+                description=description,
+                category=category,
+                date=date,
+                skills=skills,
+                image_url='https://images.unsplash.com/photo-1590337129924-6f0db5ebe5ca?w=600'
+            )
+            
+            messages.success(request, 'Project added successfully!')
+        except (User.DoesNotExist, Expert.DoesNotExist):
+            messages.error(request, 'Expert profile not found')
+        except Exception as e:
+            messages.error(request, f'Error adding project: {str(e)}')
         
-        oxid = user.get('oxid')
-        if oxid not in SAMPLE_PROJECTS:
-            SAMPLE_PROJECTS[oxid] = []
-        SAMPLE_PROJECTS[oxid].append(new_project)
-        
-        messages.success(request, 'Project added successfully!')
         return redirect('dashboard')
     
     return redirect('dashboard')
@@ -498,13 +571,16 @@ def delete_project(request, project_id):
         if not user:
             return redirect('login')
         
-        oxid = user.get('oxid')
-        if oxid in SAMPLE_PROJECTS:
-            SAMPLE_PROJECTS[oxid] = [
-                p for p in SAMPLE_PROJECTS[oxid] 
-                if p['id'] != int(project_id)
-            ]
+        try:
+            user_obj = User.objects.get(email=user.get('email'))
+            expert = Expert.objects.get(user=user_obj)
+            project = get_object_or_404(Project, id=project_id, expert=expert)
+            project.delete()
             messages.success(request, 'Project deleted successfully!')
+        except (User.DoesNotExist, Expert.DoesNotExist):
+            messages.error(request, 'Expert profile not found')
+        except Exception as e:
+            messages.error(request, f'Error deleting project: {str(e)}')
         
         return redirect('dashboard')
     
