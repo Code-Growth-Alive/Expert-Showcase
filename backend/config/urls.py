@@ -43,6 +43,7 @@ urlpatterns = [
     
     # CV Generator
     path("cv-generator/", views.cv_generator, name="cv_generator"),
+    path("cv-generator/download-pdf/", views.download_cv_pdf, name="download_cv_pdf"),
     
     # Job Board
     path("job-board/", views.job_board, name="job_board"),
