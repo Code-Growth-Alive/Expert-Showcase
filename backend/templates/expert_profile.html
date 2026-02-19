@@ -10,7 +10,7 @@
             <div class="flex flex-col md:flex-row gap-8 items-start">
                 <div class="w-32 h-32 md:w-48 md:h-48 rounded-xl overflow-hidden border-4 border-background shadow-lg shrink-0">
                     <img 
-                        src="{{ expert.avatar|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:expert.name }}" 
+                        src="{% if expert.avatar %}{{ expert.avatar.url }}{% elif expert.avatar_url %}{{ expert.avatar_url }}{% else %}https://api.dicebear.com/7.x/avataaars/svg?seed={{ expert.name|urlencode }}{% endif %}" 
                         alt="{{ expert.name }}"
                         class="w-full h-full object-cover"
                     />
