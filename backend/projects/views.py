@@ -3,7 +3,11 @@ from django.contrib.auth import authenticate, login as auth_login, logout as aut
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
+from django.http import HttpResponse
+from django.template.loader import render_to_string
 from datetime import datetime
+from weasyprint import HTML
+import tempfile
 
 # Import models from correct apps
 from users.models import User
@@ -366,6 +370,82 @@ def cv_generator(request):
         'today': timezone.now(),
         **cv_data,
     })
+
+
+def download_cv_pdf(request):
+    """Generate and download CV as PDF"""
+    user = request.session.get('user')
+    if not user:
+        return redirect('login')
+    
+    # Get or create Expert profile (same logic as cv_generator)
+    from users.models import User
+    expert = None
+    try:
+        user_obj = User.objects.get(email=user.get('email'))
+        
+        try:
+            expert = Expert.objects.get(user=user_obj)
+        except Expert.DoesNotExist:
+            try:
+                expert = Expert.objects.get(oxid=user.get('oxid'))
+                if not expert.user:
+                    expert.user = user_obj
+                    expert.save()
+            except Expert.DoesNotExist:
+                expert = Expert.objects.create(
+                    user=user_obj,
+                    oxid=user.get('oxid'),
+                    name=user.get('name'),
+                    title=user.get('title', 'Professional'),
+                    email=user.get('email'),
+                    bio=user.get('bio', ''),
+                    location=user.get('location', ''),
+                    skills=user.get('skills', []),
+                    certification_status='certified'
+                )
+    except User.DoesNotExist:
+        messages.error(request, 'User account not found')
+        return redirect('login')
+    
+    # Get CV components from database
+    cv_data = {
+        'education': [],
+        'experiences': [],
+        'certifications': [],
+        'languages': [],
+        'publications': [],
+        'awards': [],
+        'projects': [],
+    }
+    
+    if expert:
+        cv_data = {
+            'education': expert.education.all(),
+            'experiences': expert.experiences.all(),
+            'certifications': expert.certifications.all(),
+            'languages': expert.languages.all(),
+            'publications': expert.publications.all(),
+            'awards': expert.awards.all(),
+            'projects': expert.projects.all(),
+        }
+    
+    # Render the CV template for PDF
+    html_string = render_to_string('cv_pdf.html', {
+        'user': user,
+        'today': timezone.now(),
+        **cv_data,
+    })
+    
+    # Generate PDF
+    html = HTML(string=html_string, base_url=request.build_absolute_uri('/'))
+    pdf_file = html.write_pdf()
+    
+    # Create response
+    response = HttpResponse(pdf_file, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="CV_{user.get("name", "Expert").replace(" ", "_")}.pdf"'
+    
+    return response
 
 
 def job_board(request):
