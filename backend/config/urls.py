@@ -20,6 +20,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from projects import views
+from experts import views as expert_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -48,6 +49,21 @@ urlpatterns = [
     # Project Management
     path("projects/add/", views.add_project, name="add_project"),
     path("projects/<int:project_id>/delete/", views.delete_project, name="delete_project"),
+    
+    # CV Component Management
+    path("cv/education/add/", expert_views.add_education, name="add_education"),
+    path("cv/education/<int:id>/delete/", expert_views.delete_education, name="delete_education"),
+    path("cv/experience/add/", expert_views.add_experience, name="add_experience"),
+    path("cv/experience/<int:id>/delete/", expert_views.delete_experience, name="delete_experience"),
+    path("cv/certification/add/", expert_views.add_certification, name="add_certification"),
+    path("cv/certification/<int:id>/delete/", expert_views.delete_certification, name="delete_certification"),
+    path("cv/language/add/", expert_views.add_language, name="add_language"),
+    path("cv/language/<int:id>/delete/", expert_views.delete_language, name="delete_language"),
+    path("cv/publication/add/", expert_views.add_publication, name="add_publication"),
+    path("cv/publication/<int:id>/delete/", expert_views.delete_publication, name="delete_publication"),
+    path("cv/award/add/", expert_views.add_award, name="add_award"),
+    path("cv/award/<int:id>/delete/", expert_views.delete_award, name="delete_award"),
+    path("cv/avatar/upload/", expert_views.upload_avatar, name="upload_avatar"),
     
     # Company Works
     path("companies/<int:id>/works/", views.company_works, name="company_works"),
