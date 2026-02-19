@@ -65,10 +65,10 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {% for project in projects %}
             <div class="card overflow-hidden">
-                {% if project.imageUrl %}
+                {% if project.image_url %}
                 <div class="h-40 overflow-hidden bg-muted">
                     <img 
-                        src="{{ project.imageUrl }}" 
+                        src="{{ project.image_url }}" 
                         alt="{{ project.title }}"
                         class="w-full h-full object-cover"
                     />
