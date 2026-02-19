@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Experts - Urban Track AI{% endblock %}
+
+{% block content %}
+<div class="container px-4 md:px-6 py-10">
+    <!-- Search Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-serif font-bold mb-2">Find Certified Experts</h1>
+        <p class="text-muted-foreground">Browse and filter professionals with verified project histories.</p>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="bg-card border border-border rounded-lg p-6 mb-8">
+        <form method="get" action="{% url 'expert_search' %}" class="space-y-4">
+            <!-- Main Search -->
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"></i>
+                <input 
+                    type="text"
+                    name="q"
+                    placeholder="Search by name, title, skills, or OXID..." 
+                    class="pl-10 h-12 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    value="{{ query }}"
+                />
+            </div>
+
+            <!-- Filter Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Skills Filter -->
+                <div>
+                    <label class="text-sm font-medium block mb-2">Skills</label>
+                    <input 
+                        type="text"
+                        name="skills"
+                        placeholder="e.g., Urban Planning, GIS"
+                        class="input h-10"
+                        value="{{ skills }}"
+                    />
+                    <p class="text-xs text-muted-foreground mt-1">Comma-separated</p>
+                </div>
+
+                <!-- Location Filter -->
+                <div>
+                    <label class="text-sm font-medium block mb-2">Location</label>
+                    <input 
+                        type="text"
+                        name="location"
+                        placeholder="e.g., Nairobi, Kenya"
+                        class="input h-10"
+                        value="{{ location }}"
+                    />
+                </div>
+
+                <!-- Availability Filter -->
+                <div>
+                    <label class="text-sm font-medium block mb-2">Availability</label>
+                    <select name="availability" class="input h-10">
+                        <option value="">All</option>
+                        <option value="available" {% if availability == 'available' %}selected{% endif %}>Available</option>
+                        <option value="busy" {% if availability == 'busy' %}selected{% endif %}>Busy</option>
+                        <option value="unavailable" {% if availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3">
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="search" class="mr-2 h-4 w-4"></i>
+                    Search Experts
+                </button>
+                <a href="{% url 'expert_search' %}" class="btn btn-outline">
+                    <i data-lucide="x" class="mr-2 h-4 w-4"></i>
+                    Clear Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Count -->
+    {% if query or skills or location or availability %}
+    <div class="mb-6">
+        <p class="text-sm text-muted-foreground">
+            Found <span class="font-bold text-foreground">{{ results_count }}</span> expert{{ results_count|pluralize }}
+            {% if query %}matching "{{ query }}"{% endif %}
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Experts Grid -->
+    {% if experts %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for expert in experts %}
+        <a href="{% url 'expert_profile' expert.oxid %}" class="block group">
+            <div class="card card-hover h-full border-primary/10 bg-card">
+                <!-- Header -->
+                <div class="flex items-center gap-4 p-6 pb-4 bg-secondary/10">
+                    <div class="relative h-16 w-16 rounded-full overflow-hidden border-2 border-background shadow-sm shrink-0">
+                        <img 
+                            src="{% if expert.avatar %}{{ expert.avatar.url }}{% elif expert.avatar_url %}{{ expert.avatar_url }}{% else %}https://api.dicebear.com/7.x/avataaars/svg?seed={{ expert.name }}{% endif %}" 
+                            alt="{{ expert.name }}"
+                            class="h-full w-full object-cover"
+                        />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg font-bold group-hover:text-primary transition-colors truncate">
+                            {{ expert.name }}
+                        </h3>
+                        <p class="flex items-center gap-2 mt-1 font-mono text-xs text-muted-foreground">
+                            <span class="text-accent font-bold">● {{ expert.oxid }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6 pt-4">
+                    <p class="text-sm font-medium text-primary mb-3">{{ expert.title }}</p>
+                    
+                    {% if expert.location %}
+                    <div class="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                        <i data-lucide="map-pin" class="h-4 w-4"></i>
+                        <span>{{ expert.location }}</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Availability Badge -->
+                    <div class="mb-4">
+                        {% if expert.availability_status == 'available' %}
+                        <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                            <span class="h-1.5 w-1.5 rounded-full bg-green-600"></span>
+                            Available
+                        </span>
+                        {% elif expert.availability_status == 'busy' %}
+                        <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">
+                            <span class="h-1.5 w-1.5 rounded-full bg-yellow-600"></span>
+                            Busy
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
+                            <span class="h-1.5 w-1.5 rounded-full bg-gray-600"></span>
+                            Unavailable
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Bio Preview -->
+                    {% if expert.bio %}
+                    <p class="text-sm text-muted-foreground line-clamp-2 mb-4">
+                        {{ expert.bio|truncatewords:20 }}
+                    </p>
+                    {% endif %}
+
+                    <!-- Skills -->
+                    {% if expert.skills %}
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in expert.skills|slice:":4" %}
+                        <span class="text-xs px-2 py-1 bg-secondary text-secondary-foreground rounded">
+                            {{ skill }}
+                        </span>
+                        {% endfor %}
+                        {% if expert.skills|length > 4 %}
+                        <span class="text-xs px-2 py-1 text-muted-foreground">
+                            +{{ expert.skills|length|add:"-4" }} more
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer Stats -->
+                <div class="border-t border-border px-6 py-3 bg-secondary/5">
+                    <div class="flex items-center justify-between text-xs text-muted-foreground">
+                        <div class="flex items-center gap-1">
+                            <i data-lucide="folder" class="h-3 w-3"></i>
+                            <span>{{ expert.projects.count }} project{{ expert.projects.count|pluralize }}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <i data-lucide="check-circle-2" class="h-3 w-3 text-accent"></i>
+                            <span>Certified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- No Results -->
+    <div class="text-center py-16">
+        <div class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
+            <i data-lucide="search-x" class="h-8 w-8 text-muted-foreground"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2">No experts found</h3>
+        <p class="text-muted-foreground mb-6">
+            {% if query or skills or location or availability %}
+            Try adjusting your search filters or clearing them to see all experts.
+            {% else %}
+            Start searching to find certified experts in your area.
+            {% endif %}
+        </p>
+        {% if query or skills or location or availability %}
+        <a href="{% url 'expert_search' %}" class="btn btn-outline">
+            <i data-lucide="x" class="mr-2 h-4 w-4"></i>
+            Clear All Filters
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Popular Skills (Optional) -->
+    {% if available_skills and not query and not skills %}
+    <div class="mt-12 pt-8 border-t border-border">
+        <h3 class="text-lg font-bold mb-4">Popular Skills</h3>
+        <div class="flex flex-wrap gap-2">
+            {% for skill in available_skills|slice:":15" %}
+            <a href="?skills={{ skill }}" class="text-sm px-3 py-1.5 border border-border rounded-full hover:bg-muted hover:border-primary/20 transition-colors">
+                {{ skill }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}
