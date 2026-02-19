@@ -12,7 +12,7 @@ Django backend for Expert-Showcase (Urban Track AI) - A platform for tracking an
 
 ## Technology Stack
 
-### Framework
+ Framework
 - **Django 5.1.5** - Web framework
 - **Django REST Framework 3.15.2** - RESTful API
 - **SQLite** - Database (simple, no PostgreSQL setup needed initially)
