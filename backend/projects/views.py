@@ -367,3 +367,50 @@ def company_works(request, id):
         'featured': featured,
         'page': page,
     })
+
+
+def expert_search(request):
+    """
+    Public expert search page (no login required).
+    Allows filtering by skills, location, availability.
+    """
+    from experts.matching import search_experts
+    
+    # Get search parameters
+    query = request.GET.get('q', '')
+    skills_param = request.GET.get('skills', '')
+    location = request.GET.get('location', '')
+    availability = request.GET.get('availability', '')
+    
+    # Parse skills (comma-separated)
+    skills = [s.strip() for s in skills_param.split(',') if s.strip()] if skills_param else None
+    
+    # Search experts
+    experts = search_experts(
+        query=query,
+        skills=skills,
+        location=location,
+        availability=availability if availability else None
+    )
+    
+    # Get unique skills and locations for filters
+    all_experts = Expert.objects.filter(certification_status='certified')
+    available_skills = set()
+    available_locations = set()
+    
+    for expert in all_experts:
+        if expert.skills:
+            available_skills.update(expert.skills)
+        if expert.location:
+            available_locations.add(expert.location)
+    
+    return render(request, 'expert_search.html', {
+        'experts': experts[:50],  # Limit results
+        'query': query,
+        'skills': skills_param,
+        'location': location,
+        'availability': availability,
+        'available_skills': sorted(available_skills),
+        'available_locations': sorted(available_locations),
+        'results_count': experts.count(),
+    })

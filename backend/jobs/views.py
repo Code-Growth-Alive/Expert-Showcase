@@ -1,3 +1,187 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+from jobs.models import JobPost
+from experts.matching import suggest_experts_for_job
 
-# Create your views here.
+
+def create_job(request):
+    """
+    Create a new job/project posting (requires login).
+    Only registered users can create projects.
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please register/login to create a project posting.')
+        return redirect('register')
+    
+    if request.method == 'POST':
+        try:
+            # Get form data
+            title = request.POST.get('title', '').strip()
+            description = request.POST.get('description', '').strip()
+            company_name = request.POST.get('company_name', '').strip()
+            job_type = request.POST.get('job_type', 'consulting')
+            location = request.POST.get('location', '').strip()
+            duration = request.POST.get('duration', '').strip()
+            budget_min = request.POST.get('budget_min', '').strip()
+            budget_max = request.POST.get('budget_max', '').strip()
+            skills_input = request.POST.get('required_skills', '').strip()
+            
+            # Validate required fields
+            if not title or not description:
+                messages.error(request, 'Title and description are required.')
+                return redirect('create_job')
+            
+            # Parse skills (comma-separated)
+            required_skills = [s.strip() for s in skills_input.split(',') if s.strip()]
+            
+            # Get the actual User object
+            from users.models import User
+            user_obj = User.objects.get(email=user.get('email'))
+            
+            # Create job post
+            job = JobPost.objects.create(
+                posted_by=user_obj,
+                title=title,
+                description=description,
+                company_name=company_name or user.get('name', 'Anonymous'),
+                job_type=job_type,
+                location=location,
+                duration=duration,
+                budget_min=budget_min,
+                budget_max=budget_max,
+                required_skills=required_skills,
+                status='open',
+                validation_status='pending'
+            )
+            
+            messages.success(request, f'Project "{title}" created successfully!')
+            return redirect('job_detail', job_id=job.id)
+            
+        except User.DoesNotExist:
+            messages.error(request, 'User not found. Please login again.')
+            return redirect('login')
+        except Exception as e:
+            messages.error(request, f'Error creating project: {str(e)}')
+            return redirect('create_job')
+    
+    # GET request - show form
+    return render(request, 'create_job.html', {})
+
+
+def job_detail(request, job_id):
+    """
+    View job/project details and suggested experts.
+    Public view (no login required to view).
+    """
+    job = get_object_or_404(JobPost, id=job_id)
+    
+    # Get suggested experts based on required skills
+    suggested_experts = []
+    if job.required_skills:
+        suggested_experts = suggest_experts_for_job(
+            required_skills=job.required_skills,
+            limit=15,
+            min_score=0.2  # Show experts with at least 20% match
+        )
+    
+    # Check if current user is the owner
+    user = request.session.get('user')
+    is_owner = False
+    if user:
+        is_owner = (user.get('email') == job.posted_by.email)
+    
+    return render(request, 'job_detail.html', {
+        'job': job,
+        'suggested_experts': suggested_experts,
+        'is_owner': is_owner,
+    })
+
+
+def my_jobs(request):
+    """
+    View user's created job postings (requires login).
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please login to view your projects.')
+        return redirect('login')
+    
+    try:
+        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        
+        # Get all jobs posted by this user
+        jobs = JobPost.objects.filter(posted_by=user_obj).order_by('-created_at')
+        
+        return render(request, 'my_jobs.html', {
+            'jobs': jobs,
+        })
+        
+    except User.DoesNotExist:
+        messages.error(request, 'User not found.')
+        return redirect('login')
+
+
+@require_http_methods(["POST"])
+def update_job_status(request, job_id):
+    """
+    Update job status (requires ownership).
+    """
+    user = request.session.get('user')
+    if not user:
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=401)
+    
+    try:
+        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        job = get_object_or_404(JobPost, id=job_id, posted_by=user_obj)
+        
+        new_status = request.POST.get('status')
+        if new_status in ['open', 'in_progress', 'closed']:
+            job.status = new_status
+            job.save()
+            
+            return JsonResponse({
+                'success': True,
+                'message': f'Job status updated to {new_status}'
+            })
+        else:
+            return JsonResponse({
+                'success': False,
+                'error': 'Invalid status'
+            }, status=400)
+            
+    except User.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'User not found'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@require_http_methods(["POST"])
+def delete_job(request, job_id):
+    """
+    Delete a job posting (requires ownership).
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please login first.')
+        return redirect('login')
+    
+    try:
+        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        job = get_object_or_404(JobPost, id=job_id, posted_by=user_obj)
+        
+        job_title = job.title
+        job.delete()
+        
+        messages.success(request, f'Project "{job_title}" deleted successfully.')
+        return redirect('my_jobs')
+        
+    except User.DoesNotExist:
+        messages.error(request, 'User not found.')
+        return redirect('login')
+
