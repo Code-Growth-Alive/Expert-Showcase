@@ -130,7 +130,6 @@ def search_experts(query: str = '', skills: List[str] = None,
     # Skills filter - check if any required skill is in expert's skills
     if skills:
         # For JSONField, we need to check if any of the required skills are present
-        from django.db.models import Q
         skill_query = Q()
         for skill in skills:
             skill_query |= Q(skills__icontains=skill)

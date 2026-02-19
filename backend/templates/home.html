@@ -19,10 +19,10 @@
                     Urban Track AI centralizes project data and verifies professional contributions. 
                     We generate certified profiles supported by international development agencies to build trust in the sector.
                 </p>
-                <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md mt-6">
-                    <div class="relative flex-1">
-                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"></i>
-                        <form method="get" action="{% url 'expert_search' %}" class="w-full">
+                <div class="flex flex-col sm:flex-row gap-3 w-full max-w-2xl mt-6">
+                    <form method="get" action="{% url 'expert_search' %}" class="flex flex-1 gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"></i>
                             <input 
                                 type="text"
                                 name="q"
@@ -30,8 +30,12 @@
                                 class="pl-10 h-11 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                                 value="{{ search_query }}"
                             />
-                        </form>
-                    </div>
+                        </div>
+                        <button type="submit" class="btn btn-outline h-11 px-6 whitespace-nowrap">
+                            <i data-lucide="search" class="mr-2 h-4 w-4"></i>
+                            Find
+                        </button>
+                    </form>
                     <a href="{% url 'register' %}" class="btn btn-primary h-11 px-8 whitespace-nowrap">Get Certified</a>
                 </div>
             </div>
