@@ -83,12 +83,17 @@
             </a>
 
             <nav class="flex items-center gap-6">
-                <a href="{% url 'home' %}" class="text-sm font-medium hover:text-primary transition-colors">Find Experts</a>
+                <a href="{% url 'expert_search' %}" class="text-sm font-medium hover:text-primary transition-colors">Find Experts</a>
+                <a href="{% url 'job_board' %}" class="text-sm font-medium hover:text-primary transition-colors">Opportunities</a>
                 
                 {% if user.is_authenticated %}
                     <div class="flex items-center gap-4">
                         <a href="{% url 'dashboard' %}" class="text-sm font-medium {% if request.path == '/dashboard/' %}text-primary{% else %}text-muted-foreground hover:text-primary{% endif %} transition-colors">
                             Dashboard
+                        </a>
+                        <a href="{% url 'create_job' %}" class="btn btn-sm btn-primary">
+                            <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
+                            Create Project
                         </a>
                         <div class="relative group">
                             <button class="relative h-9 w-9 rounded-full border border-border overflow-hidden">
@@ -102,7 +107,11 @@
                                 <div class="py-1">
                                     <a href="{% url 'dashboard' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
                                         <i data-lucide="briefcase" class="mr-2 h-4 w-4"></i>
-                                        <span>Projects</span>
+                                        <span>My Portfolio</span>
+                                    </a>
+                                    <a href="{% url 'my_jobs' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
+                                        <i data-lucide="folder" class="mr-2 h-4 w-4"></i>
+                                        <span>My Projects</span>
                                     </a>
                                     <a href="{% url 'cv_generator' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
                                         <i data-lucide="file-text" class="mr-2 h-4 w-4"></i>
