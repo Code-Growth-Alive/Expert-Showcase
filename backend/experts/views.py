@@ -5,6 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from .models import Expert, Education, Experience, Accreditation, Language, Publication, Award
+from users.models import User
 
 
 def _get_redirect_url(request):
@@ -15,6 +16,20 @@ def _get_redirect_url(request):
     return 'dashboard'
 
 
+def _get_expert_from_session(user_data):
+    """Get Expert profile from session user data"""
+    try:
+        user_obj = User.objects.get(email=user_data.get('email'))
+        try:
+            # Try to get Expert by user first
+            return Expert.objects.get(user=user_obj)
+        except Expert.DoesNotExist:
+            # Try by OXID as fallback
+            return Expert.objects.get(oxid=user_data.get('oxid'))
+    except (User.DoesNotExist, Expert.DoesNotExist):
+        return None
+
+
 @require_http_methods(["POST"])
 def add_education(request):
     """Add education entry"""
@@ -22,9 +37,9 @@ def add_education(request):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
-        
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         Education.objects.create(
             expert=expert,
             degree=request.POST.get('degree'),
@@ -34,7 +49,7 @@ def add_education(request):
             description=request.POST.get('description', '')
         )
         messages.success(request, 'Education added successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     # Redirect back to the page they came from or dashboard
@@ -51,12 +66,13 @@ def delete_education(request, id):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         education = get_object_or_404(Education, id=id, expert=expert)
         education.delete()
         messages.success(request, 'Education deleted successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     # Redirect back to the page they came from or dashboard
@@ -73,9 +89,9 @@ def add_experience(request):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
-        
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         is_current = request.POST.get('is_current') == 'on'
         
         Experience.objects.create(
@@ -89,7 +105,7 @@ def add_experience(request):
             is_current=is_current
         )
         messages.success(request, 'Experience added successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -102,12 +118,13 @@ def delete_experience(request, id):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         experience = get_object_or_404(Experience, id=id, expert=expert)
         experience.delete()
         messages.success(request, 'Experience deleted successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -120,9 +137,9 @@ def add_certification(request):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
-        
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         Accreditation.objects.create(
             expert=expert,
             title=request.POST.get('title'),
@@ -132,7 +149,7 @@ def add_certification(request):
             credential_url=request.POST.get('credential_url', '')
         )
         messages.success(request, 'Certification added successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -145,12 +162,13 @@ def delete_certification(request, id):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         cert = get_object_or_404(Accreditation, id=id, expert=expert)
         cert.delete()
         messages.success(request, 'Certification deleted successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -163,16 +181,16 @@ def add_language(request):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
-        
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         Language.objects.create(
             expert=expert,
             name=request.POST.get('name'),
             proficiency=request.POST.get('proficiency')
         )
         messages.success(request, 'Language added successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -185,12 +203,13 @@ def delete_language(request, id):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         language = get_object_or_404(Language, id=id, expert=expert)
         language.delete()
         messages.success(request, 'Language deleted successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -203,9 +222,9 @@ def add_publication(request):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
-        
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         Publication.objects.create(
             expert=expert,
             title=request.POST.get('title'),
@@ -217,7 +236,7 @@ def add_publication(request):
             description=request.POST.get('description', '')
         )
         messages.success(request, 'Publication added successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -230,12 +249,13 @@ def delete_publication(request, id):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         pub = get_object_or_404(Publication, id=id, expert=expert)
         pub.delete()
         messages.success(request, 'Publication deleted successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -248,9 +268,9 @@ def add_award(request):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
-        
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         Award.objects.create(
             expert=expert,
             title=request.POST.get('title'),
@@ -259,7 +279,7 @@ def add_award(request):
             description=request.POST.get('description', '')
         )
         messages.success(request, 'Award added successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -272,12 +292,13 @@ def delete_award(request, id):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         award = get_object_or_404(Award, id=id, expert=expert)
         award.delete()
         messages.success(request, 'Award deleted successfully!')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
@@ -290,9 +311,9 @@ def upload_avatar(request):
         return redirect('login')
     
     user_data = request.session.get('user')
-    try:
-        expert = Expert.objects.get(oxid=user_data.get('oxid'))
-        
+    expert = _get_expert_from_session(user_data)
+    
+    if expert:
         if 'avatar' in request.FILES:
             expert.avatar = request.FILES['avatar']
             expert.save()
@@ -305,7 +326,7 @@ def upload_avatar(request):
             messages.success(request, 'Profile picture uploaded successfully!')
         else:
             messages.error(request, 'No file selected')
-    except Expert.DoesNotExist:
+    else:
         messages.error(request, 'Expert profile not found')
     
     return redirect(_get_redirect_url(request))
