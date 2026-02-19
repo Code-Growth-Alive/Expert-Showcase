@@ -25,11 +25,15 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Custom apps
+    "users.apps.UsersConfig",
+    "experts.apps.ExpertsConfig",
     "projects.apps.ProjectsConfig",
+    "jobs.apps.JobsConfig",
 ]
 
 # Custom User Model
-AUTH_USER_MODEL = "projects.User"
+AUTH_USER_MODEL = "users.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

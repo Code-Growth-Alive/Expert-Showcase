@@ -5,6 +5,12 @@ from django.contrib import messages
 from django.utils import timezone
 from datetime import datetime
 
+# Import models from correct apps
+from users.models import User
+from experts.models import Expert
+from projects.models import Project
+from jobs.models import JobPost
+
 
 # Sample data (replace with actual database queries)
 SAMPLE_EXPERTS = [

@@ -3,7 +3,10 @@ Management command to populate database with sample data
 """
 from django.core.management.base import BaseCommand
 from django.contrib.auth.hashers import make_password
-from projects.models import User, Expert, Project, JobPost
+from users.models import User
+from experts.models import Expert
+from projects.models import Project
+from jobs.models import JobPost
 from datetime import datetime
 
 
