@@ -1,0 +1,720 @@
+{% extends 'base.html' %}
+
+{% block title %}CV Generator - Urban Track AI{% endblock %}
+
+{% block extra_head %}
+<style>
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        body {
+            background: white !important;
+        }
+        .print-page {
+            page-break-after: always;
+        }
+    }
+    .dialog-overlay {
+        backdrop-filter: blur(4px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container px-4 md:px-6 py-10">
+    <div class="flex justify-between items-center mb-8 no-print">
+        <div>
+            <h1 class="text-3xl font-serif font-bold">Certified CV Generator</h1>
+            <p class="text-muted-foreground mt-1">Build your professional CV with verifiable credentials.</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i data-lucide="download" class="mr-2 h-4 w-4"></i>
+                Download PDF
+            </button>
+            <a href="{% url 'expert_dashboard' %}" class="btn btn-outline">
+                <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- CV Preview -->
+    <div class="max-w-4xl mx-auto bg-white shadow-lg border border-border">
+        <!-- Header with Profile Picture Upload -->
+        <div class="bg-primary text-primary-foreground p-8">
+            <div class="flex items-center gap-6">
+                <div class="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg shrink-0">
+                    <img 
+                        src="{{ user.avatar|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:user.name }}" 
+                        alt="{{ user.name }}"
+                        class="w-full h-full object-cover"
+                        id="avatarPreview"
+                    />
+                    <button onclick="document.getElementById('avatarInput').click()" class="no-print absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 transition flex items-center justify-center">
+                        <i data-lucide="camera" class="h-6 w-6 text-white"></i>
+                    </button>
+                    <form id="avatarForm" method="post" action="{% url 'upload_avatar' %}" enctype="multipart/form-data" class="hidden">
+                        {% csrf_token %}
+                        <input type="file" id="avatarInput" name="avatar" accept="image/*" onchange="uploadAvatar(this)">
+                    </form>
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-3xl font-serif font-bold mb-1">{{ user.name }}</h1>
+                    <p class="text-lg mb-2">{{ user.title|default:'Professional' }}</p>
+                    <p class="text-sm opacity-90">OXID: {{ user.oxid }}</p>
+                </div>
+                <div class="text-right">
+                    <div class="bg-white/20 px-4 py-2 rounded-lg">
+                        <p class="text-xs opacity-90">Certified by</p>
+                        <p class="font-bold text-sm">Urban Track AI</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="p-8 border-b border-border">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                {% if user.email %}
+                <div class="flex items-center gap-2">
+                    <i data-lucide="mail" class="h-4 w-4 text-primary"></i>
+                    <span>{{ user.email }}</span>
+                </div>
+                {% endif %}
+                {% if user.location %}
+                <div class="flex items-center gap-2">
+                    <i data-lucide="map-pin" class="h-4 w-4 text-primary"></i>
+                    <span>{{ user.location }}</span>
+                </div>
+                {% endif %}
+                <div class="flex items-center gap-2">
+                    <i data-lucide="calendar" class="h-4 w-4 text-primary"></i>
+                    <span>Since {{ user.created_at|default:"2024" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Summary -->
+        {% if user.bio %}
+        <div class="p-8 border-b border-border">
+            <h2 class="text-xl font-serif font-bold mb-3 flex items-center gap-2">
+                <i data-lucide="user" class="h-5 w-5 text-primary"></i>
+                Professional Summary
+            </h2>
+            <p class="text-muted-foreground leading-relaxed">{{ user.bio }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Skills -->
+        {% if user.skills %}
+        <div class="p-8 border-b border-border">
+            <h2 class="text-xl font-serif font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="layers" class="h-5 w-5 text-primary"></i>
+                Core Competencies
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {% for skill in user.skills %}
+                <div class="flex items-center gap-2">
+                    <div class="h-2 w-2 rounded-full bg-accent"></div>
+                    <span class="text-sm">{{ skill }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Education Section -->
+        <div class="p-8 border-b border-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-serif font-bold flex items-center gap-2">
+                    <i data-lucide="graduation-cap" class="h-5 w-5 text-primary"></i>
+                    Education
+                </h2>
+                <button onclick="openDialog('educationDialog')" class="no-print btn btn-sm btn-outline">
+                    <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                    Add
+                </button>
+            </div>
+            {% if education %}
+            <div class="space-y-4">
+                {% for edu in education %}
+                <div class="border-l-2 border-primary pl-4 relative group">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="font-bold">{{ edu.degree }}</h3>
+                            <p class="text-primary font-medium">{{ edu.institution }}</p>
+                            {% if edu.field_of_study %}
+                            <p class="text-sm text-muted-foreground">{{ edu.field_of_study }}</p>
+                            {% endif %}
+                            <p class="text-sm text-muted-foreground mt-1">{{ edu.year }}</p>
+                            {% if edu.description %}
+                            <p class="text-sm text-muted-foreground mt-2">{{ edu.description }}</p>
+                            {% endif %}
+                        </div>
+                        <form method="post" action="{% url 'delete_education' edu.id %}" class="no-print opacity-0 group-hover:opacity-100 transition">
+                            {% csrf_token %}
+                            <button type="submit" onclick="return confirm('Delete this education entry?')" class="text-destructive hover:text-destructive/80">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted-foreground text-sm">No education added yet. Click "Add" to include your educational background.</p>
+            {% endif %}
+        </div>
+
+        <!-- Experience Section -->
+        <div class="p-8 border-b border-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-serif font-bold flex items-center gap-2">
+                    <i data-lucide="briefcase" class="h-5 w-5 text-primary"></i>
+                    Work Experience
+                </h2>
+                <button onclick="openDialog('experienceDialog')" class="no-print btn btn-sm btn-outline">
+                    <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                    Add
+                </button>
+            </div>
+            {% if experiences %}
+            <div class="space-y-4">
+                {% for exp in experiences %}
+                <div class="border-l-2 border-primary pl-4 relative group">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="font-bold">{{ exp.title }}</h3>
+                            <p class="text-primary font-medium">{{ exp.company }}</p>
+                            {% if exp.location %}
+                            <p class="text-sm text-muted-foreground">{{ exp.location }}</p>
+                            {% endif %}
+                            <p class="text-sm text-muted-foreground mt-1">
+                                {{ exp.start_date }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date }}{% endif %}
+                            </p>
+                            {% if exp.description %}
+                            <p class="text-sm text-muted-foreground mt-2 leading-relaxed">{{ exp.description }}</p>
+                            {% endif %}
+                        </div>
+                        <form method="post" action="{% url 'delete_experience' exp.id %}" class="no-print opacity-0 group-hover:opacity-100 transition">
+                            {% csrf_token %}
+                            <button type="submit" onclick="return confirm('Delete this experience?')" class="text-destructive hover:text-destructive/80">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted-foreground text-sm">No work experience added yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Projects / Verified Work -->
+        {% if projects %}
+        <div class="p-8 border-b border-border">
+            <h2 class="text-xl font-serif font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="folder" class="h-5 w-5 text-primary"></i>
+                Verified Projects
+            </h2>
+            <div class="space-y-6">
+                {% for project in projects %}
+                <div class="border-l-2 border-primary pl-4">
+                    <div class="flex items-start justify-between mb-2">
+                        <h3 class="font-bold text-lg">{{ project.title }}</h3>
+                        <span class="text-sm text-muted-foreground whitespace-nowrap ml-4">{{ project.date }}</span>
+                    </div>
+                    <p class="text-sm text-primary font-medium mb-2">{{ project.category }}</p>
+                    <p class="text-sm text-muted-foreground mb-3 leading-relaxed">{{ project.description }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        {% for skill in project.skills %}
+                        <span class="text-xs px-2 py-1 bg-secondary text-secondary-foreground rounded">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Certifications -->
+        <div class="p-8 border-b border-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-serif font-bold flex items-center gap-2">
+                    <i data-lucide="award" class="h-5 w-5 text-primary"></i>
+                    Certifications & Accreditations
+                </h2>
+                <button onclick="openDialog('certificationDialog')" class="no-print btn btn-sm btn-outline">
+                    <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                    Add
+                </button>
+            </div>
+            {% if certifications %}
+            <div class="space-y-3">
+                {% for cert in certifications %}
+                <div class="flex items-start justify-between group">
+                    <div class="flex items-start gap-3">
+                        <div class="h-3 w-3 rounded-full bg-accent shrink-0 mt-1"></div>
+                        <div>
+                            <p class="font-medium">{{ cert.title }}</p>
+                            <p class="text-sm text-muted-foreground">{{ cert.organization }} • {{ cert.year }}</p>
+                            {% if cert.credential_id %}
+                            <p class="text-xs text-muted-foreground mt-1">ID: {{ cert.credential_id }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <form method="post" action="{% url 'delete_certification' cert.id %}" class="no-print opacity-0 group-hover:opacity-100 transition">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Delete this certification?')" class="text-destructive hover:text-destructive/80">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted-foreground text-sm">No certifications added yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Languages -->
+        <div class="p-8 border-b border-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-serif font-bold flex items-center gap-2">
+                    <i data-lucide="globe" class="h-5 w-5 text-primary"></i>
+                    Languages
+                </h2>
+                <button onclick="openDialog('languageDialog')" class="no-print btn btn-sm btn-outline">
+                    <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                    Add
+                </button>
+            </div>
+            {% if languages %}
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {% for lang in languages %}
+                <div class="flex items-center justify-between group">
+                    <div>
+                        <p class="font-medium">{{ lang.name }}</p>
+                        <p class="text-sm text-muted-foreground">{{ lang.get_proficiency_display }}</p>
+                    </div>
+                    <form method="post" action="{% url 'delete_language' lang.id %}" class="no-print opacity-0 group-hover:opacity-100 transition">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Delete this language?')" class="text-destructive hover:text-destructive/80">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted-foreground text-sm">No languages added yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Publications -->
+        <div class="p-8 border-b border-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-serif font-bold flex items-center gap-2">
+                    <i data-lucide="book-open" class="h-5 w-5 text-primary"></i>
+                    Publications
+                </h2>
+                <button onclick="openDialog('publicationDialog')" class="no-print btn btn-sm btn-outline">
+                    <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                    Add
+                </button>
+            </div>
+            {% if publications %}
+            <div class="space-y-4">
+                {% for pub in publications %}
+                <div class="relative group">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="font-medium">{{ pub.title }}</p>
+                            <p class="text-sm text-muted-foreground">{{ pub.authors }}</p>
+                            <p class="text-sm text-muted-foreground italic">{{ pub.publication }} ({{ pub.year }})</p>
+                            {% if pub.doi %}
+                            <p class="text-xs text-muted-foreground mt-1">DOI: {{ pub.doi }}</p>
+                            {% endif %}
+                        </div>
+                        <form method="post" action="{% url 'delete_publication' pub.id %}" class="no-print opacity-0 group-hover:opacity-100 transition">
+                            {% csrf_token %}
+                            <button type="submit" onclick="return confirm('Delete this publication?')" class="text-destructive hover:text-destructive/80">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted-foreground text-sm">No publications added yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Awards & Honors -->
+        <div class="p-8 border-b border-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-serif font-bold flex items-center gap-2">
+                    <i data-lucide="trophy" class="h-5 w-5 text-primary"></i>
+                    Awards & Honors
+                </h2>
+                <button onclick="openDialog('awardDialog')" class="no-print btn btn-sm btn-outline">
+                    <i data-lucide="plus" class="h-4 w-4 mr-1"></i>
+                    Add
+                </button>
+            </div>
+            {% if awards %}
+            <div class="space-y-3">
+                {% for award in awards %}
+                <div class="flex items-start justify-between group">
+                    <div class="flex items-start gap-3">
+                        <div class="h-3 w-3 rounded-full bg-accent shrink-0 mt-1"></div>
+                        <div>
+                            <p class="font-medium">{{ award.title }}</p>
+                            <p class="text-sm text-muted-foreground">{{ award.issuer }} • {{ award.year }}</p>
+                            {% if award.description %}
+                            <p class="text-sm text-muted-foreground mt-1">{{ award.description }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <form method="post" action="{% url 'delete_award' award.id %}" class="no-print opacity-0 group-hover:opacity-100 transition">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Delete this award?')" class="text-destructive hover:text-destructive/80">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted-foreground text-sm">No awards added yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Footer / Verification -->
+        <div class="p-8 bg-secondary/30">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-muted-foreground mb-1">Verified Profile</p>
+                    <p class="font-mono text-sm font-bold">{{ user.oxid }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="h-5 w-5 text-green-600"></i>
+                    <div>
+                        <p class="text-xs text-muted-foreground">Certified by</p>
+                        <p class="font-bold text-sm">Urban Track AI</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-muted-foreground">Generated</p>
+                    <p class="text-sm">{{ today|date:"F d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-8 text-sm text-muted-foreground no-print">
+        <p>This CV is digitally verified and recognized by international development agencies.</p>
+        <p>Verification code: {{ user.oxid }}</p>
+    </div>
+</div>
+
+<!-- Education Dialog -->
+<div id="educationDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('educationDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Education</h2>
+                <button onclick="closeDialog('educationDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_education' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Degree</label>
+                <input type="text" name="degree" placeholder="e.g. Master of Urban Planning" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Institution</label>
+                <input type="text" name="institution" placeholder="e.g. University of Nairobi" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Field of Study</label>
+                <input type="text" name="field_of_study" placeholder="e.g. Urban Development" class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2020 or 2018-2020" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description (Optional)</label>
+                <textarea name="description" placeholder="Additional details..." class="input min-h-[80px]"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Education</button>
+                <button type="button" onclick="closeDialog('educationDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Experience Dialog -->
+<div id="experienceDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('experienceDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Work Experience</h2>
+                <button onclick="closeDialog('experienceDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_experience' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Job Title</label>
+                <input type="text" name="title" placeholder="e.g. Urban Planner" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Company</label>
+                <input type="text" name="company" placeholder="e.g. UN-Habitat" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Location</label>
+                <input type="text" name="location" placeholder="e.g. Nairobi, Kenya" class="input">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm font-medium block mb-2">Start Date</label>
+                    <input type="text" name="start_date" placeholder="e.g. Jan 2020" class="input" required>
+                </div>
+                <div>
+                    <label class="text-sm font-medium block mb-2">End Date</label>
+                    <input type="text" name="end_date" placeholder="e.g. Dec 2022" class="input" id="endDateInput">
+                </div>
+            </div>
+            <div>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_current" onchange="toggleEndDate(this)">
+                    <span class="text-sm">I currently work here</span>
+                </label>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description</label>
+                <textarea name="description" placeholder="Describe your role and achievements..." class="input min-h-[100px]"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Experience</button>
+                <button type="button" onclick="closeDialog('experienceDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Certification Dialog -->
+<div id="certificationDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('certificationDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Certification</h2>
+                <button onclick="closeDialog('certificationDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_certification' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Certification Title</label>
+                <input type="text" name="title" placeholder="e.g. PMP Certification" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Issuing Organization</label>
+                <input type="text" name="organization" placeholder="e.g. PMI" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2023" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Credential ID (Optional)</label>
+                <input type="text" name="credential_id" placeholder="e.g. 12345678" class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Credential URL (Optional)</label>
+                <input type="url" name="credential_url" placeholder="https://..." class="input">
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Certification</button>
+                <button type="button" onclick="closeDialog('certificationDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Language Dialog -->
+<div id="languageDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('languageDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Language</h2>
+                <button onclick="closeDialog('languageDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_language' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Language</label>
+                <input type="text" name="name" placeholder="e.g. English" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Proficiency Level</label>
+                <select name="proficiency" class="input" required>
+                    <option value="">Select level...</option>
+                    <option value="native">Native</option>
+                    <option value="fluent">Fluent</option>
+                    <option value="professional">Professional Working</option>
+                    <option value="intermediate">Limited Working</option>
+                    <option value="basic">Elementary</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Language</button>
+                <button type="button" onclick="closeDialog('languageDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Publication Dialog -->
+<div id="publicationDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('publicationDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Publication</h2>
+                <button onclick="closeDialog('publicationDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_publication' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Title</label>
+                <input type="text" name="title" placeholder="Publication title" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Authors</label>
+                <input type="text" name="authors" placeholder="e.g. Smith, J., Doe, A." class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Publication/Journal</label>
+                <input type="text" name="publication" placeholder="e.g. Journal of Urban Planning" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2023" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">URL (Optional)</label>
+                <input type="url" name="url" placeholder="https://..." class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">DOI (Optional)</label>
+                <input type="text" name="doi" placeholder="e.g. 10.1234/example" class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description (Optional)</label>
+                <textarea name="description" placeholder="Brief description..." class="input min-h-[60px]"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Publication</button>
+                <button type="button" onclick="closeDialog('publicationDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Award Dialog -->
+<div id="awardDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('awardDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Award</h2>
+                <button onclick="closeDialog('awardDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_award' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Award Title</label>
+                <input type="text" name="title" placeholder="e.g. Excellence in Urban Design" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Issuing Organization</label>
+                <input type="text" name="issuer" placeholder="e.g. African Planning Association" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2023" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description (Optional)</label>
+                <textarea name="description" placeholder="Details about the award..." class="input min-h-[80px]"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Award</button>
+                <button type="button" onclick="closeDialog('awardDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openDialog(dialogId) {
+        document.getElementById(dialogId).classList.remove('hidden');
+        lucide.createIcons();
+    }
+    
+    function closeDialog(dialogId) {
+        document.getElementById(dialogId).classList.add('hidden');
+    }
+    
+    function toggleEndDate(checkbox) {
+        const endDateInput = document.getElementById('endDateInput');
+        if (checkbox.checked) {
+            endDateInput.value = '';
+            endDateInput.disabled = true;
+            endDateInput.classList.add('opacity-50');
+        } else {
+            endDateInput.disabled = false;
+            endDateInput.classList.remove('opacity-50');
+        }
+    }
+    
+    function uploadAvatar(input) {
+        if (input.files && input.files[0]) {
+            // Preview image
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatarPreview').src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+            
+            // Submit form
+            document.getElementById('avatarForm').submit();
+        }
+    }
+    
+    lucide.createIcons();
+</script>
+{% endblock %}
