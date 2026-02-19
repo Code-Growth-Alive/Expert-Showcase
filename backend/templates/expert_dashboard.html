@@ -427,6 +427,263 @@
     </div>
 </div>
 
+<!-- Education Dialog -->
+<div id="educationDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('educationDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Education</h2>
+                <button onclick="closeDialog('educationDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_education' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Degree</label>
+                <input type="text" name="degree" placeholder="e.g. Master of Urban Planning" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Institution</label>
+                <input type="text" name="institution" placeholder="e.g. University of Nairobi" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Field of Study</label>
+                <input type="text" name="field_of_study" placeholder="e.g. Urban Development" class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2020 or 2018-2020" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description (Optional)</label>
+                <textarea name="description" placeholder="Additional details..." class="input min-h-20"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Education</button>
+                <button type="button" onclick="closeDialog('educationDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Experience Dialog -->
+<div id="experienceDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('experienceDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Work Experience</h2>
+                <button onclick="closeDialog('experienceDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_experience' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Job Title</label>
+                <input type="text" name="title" placeholder="e.g. Urban Planner" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Company</label>
+                <input type="text" name="company" placeholder="e.g. UN-Habitat" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Location</label>
+                <input type="text" name="location" placeholder="e.g. Nairobi, Kenya" class="input">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm font-medium block mb-2">Start Date</label>
+                    <input type="text" name="start_date" placeholder="e.g. Jan 2020" class="input" required>
+                </div>
+                <div>
+                    <label class="text-sm font-medium block mb-2">End Date</label>
+                    <input type="text" name="end_date" placeholder="e.g. Dec 2022" class="input" id="endDateInput">
+                </div>
+            </div>
+            <div>
+                <label class="flex items-center gap-2">
+                    <input type="checkbox" name="is_current" onchange="document.getElementById('endDateInput').disabled=this.checked">
+                    <span class="text-sm">I currently work here</span>
+                </label>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description</label>
+                <textarea name="description" placeholder="Describe your role and achievements..." class="input min-h-25"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Experience</button>
+                <button type="button" onclick="closeDialog('experienceDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Certification Dialog -->
+<div id="certificationDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('certificationDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Certification</h2>
+                <button onclick="closeDialog('certificationDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_certification' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Certification Title</label>
+                <input type="text" name="title" placeholder="e.g. PMP Certification" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Issuing Organization</label>
+                <input type="text" name="organization" placeholder="e.g. PMI" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2023" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Credential ID (Optional)</label>
+                <input type="text" name="credential_id" placeholder="e.g. 12345678" class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Credential URL (Optional)</label>
+                <input type="url" name="credential_url" placeholder="https://..." class="input">
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Certification</button>
+                <button type="button" onclick="closeDialog('certificationDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Language Dialog -->
+<div id="languageDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('languageDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Language</h2>
+                <button onclick="closeDialog('languageDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_language' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Language</label>
+                <input type="text" name="name" placeholder="e.g. English" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Proficiency Level</label>
+                <select name="proficiency" class="input" required>
+                    <option value="">Select level...</option>
+                    <option value="native">Native</option>
+                    <option value="fluent">Fluent</option>
+                    <option value="professional">Professional Working</option>
+                    <option value="intermediate">Limited Working</option>
+                    <option value="basic">Elementary</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Language</button>
+                <button type="button" onclick="closeDialog('languageDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Publication Dialog -->
+<div id="publicationDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('publicationDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Publication</h2>
+                <button onclick="closeDialog('publicationDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_publication' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Title</label>
+                <input type="text" name="title" placeholder="Publication title" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Authors</label>
+                <input type="text" name="authors" placeholder="e.g. Smith, J., Doe, A." class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Publication/Journal</label>
+                <input type="text" name="publication" placeholder="e.g. Journal of Urban Planning" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2023" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">URL (Optional)</label>
+                <input type="url" name="url" placeholder="https://..." class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">DOI (Optional)</label>
+                <input type="text" name="doi" placeholder="e.g. 10.1234/example" class="input">
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description (Optional)</label>
+                <textarea name="description" placeholder="Brief description..." class="input min-h-15"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Publication</button>
+                <button type="button" onclick="closeDialog('publicationDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Award Dialog -->
+<div id="awardDialog" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 dialog-overlay" onclick="if(event.target===this) closeDialog('awardDialog')">
+    <div class="bg-white rounded-lg shadow-xl max-w-xl w-full">
+        <div class="p-6 border-b border-border">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold">Add Award</h2>
+                <button onclick="closeDialog('awardDialog')" class="text-muted-foreground hover:text-foreground">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+        <form method="post" action="{% url 'add_award' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="text-sm font-medium block mb-2">Award Title</label>
+                <input type="text" name="title" placeholder="e.g. Excellence in Urban Design" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Issuing Organization</label>
+                <input type="text" name="issuer" placeholder="e.g. African Planning Association" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Year</label>
+                <input type="text" name="year" placeholder="e.g. 2023" class="input" required>
+            </div>
+            <div>
+                <label class="text-sm font-medium block mb-2">Description (Optional)</label>
+                <textarea name="description" placeholder="Details about the award..." class="input min-h-20"></textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn btn-primary flex-1">Add Award</button>
+                <button type="button" onclick="closeDialog('awardDialog')" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     function openAddProjectDialog() {
         document.getElementById('addProjectDialog').classList.remove('hidden');
@@ -438,6 +695,15 @@
     
     function editProject(projectId) {
         window.location.href = '/projects/' + projectId + '/edit/';
+    }
+    
+    function openDialog(dialogId) {
+        document.getElementById(dialogId).classList.remove('hidden');
+        lucide.createIcons();
+    }
+    
+    function closeDialog(dialogId) {
+        document.getElementById(dialogId).classList.add('hidden');
     }
     
     lucide.createIcons();

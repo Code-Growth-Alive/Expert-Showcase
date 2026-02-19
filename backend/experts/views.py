@@ -7,6 +7,14 @@ from django.views.decorators.http import require_http_methods
 from .models import Expert, Education, Experience, Accreditation, Language, Publication, Award
 
 
+def _get_redirect_url(request):
+    """Helper function to determine redirect URL based on referer"""
+    referer = request.META.get('HTTP_REFERER', '')
+    if 'cv-generator' in referer:
+        return 'cv_generator'
+    return 'dashboard'
+
+
 @require_http_methods(["POST"])
 def add_education(request):
     """Add education entry"""
@@ -29,7 +37,11 @@ def add_education(request):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    # Redirect back to the page they came from or dashboard
+    referer = request.META.get('HTTP_REFERER', '')
+    if 'cv-generator' in referer:
+        return redirect(_get_redirect_url(request))
+    return redirect('dashboard')
 
 
 @require_http_methods(["POST"])
@@ -47,7 +59,11 @@ def delete_education(request, id):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    # Redirect back to the page they came from or dashboard
+    referer = request.META.get('HTTP_REFERER', '')
+    if 'cv-generator' in referer:
+        return redirect(_get_redirect_url(request))
+    return redirect('dashboard')
 
 
 @require_http_methods(["POST"])
@@ -76,7 +92,7 @@ def add_experience(request):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -94,7 +110,7 @@ def delete_experience(request, id):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -119,7 +135,7 @@ def add_certification(request):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -137,7 +153,7 @@ def delete_certification(request, id):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -159,7 +175,7 @@ def add_language(request):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -177,7 +193,7 @@ def delete_language(request, id):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -204,7 +220,7 @@ def add_publication(request):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -222,7 +238,7 @@ def delete_publication(request, id):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -246,7 +262,7 @@ def add_award(request):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -264,7 +280,7 @@ def delete_award(request, id):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))
 
 
 @require_http_methods(["POST"])
@@ -292,4 +308,4 @@ def upload_avatar(request):
     except Expert.DoesNotExist:
         messages.error(request, 'Expert profile not found')
     
-    return redirect('cv_generator')
+    return redirect(_get_redirect_url(request))

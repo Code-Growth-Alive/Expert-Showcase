@@ -221,27 +221,37 @@ def dashboard(request):
         return redirect('login')
     
     # Get or create Expert profile
+    from users.models import User
     try:
-        expert = Expert.objects.get(oxid=user.get('oxid'))
-    except Expert.DoesNotExist:
-        # Create expert profile if it doesn't exist
-        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        
+        # Try to get Expert profile by user first, then by OXID
         try:
-            user_obj = User.objects.get(email=user.get('email'))
-            expert = Expert.objects.create(
-                user=user_obj,
-                oxid=user.get('oxid'),
-                name=user.get('name'),
-                title=user.get('title', 'Professional'),
-                email=user.get('email'),
-                bio=user.get('bio', ''),
-                location=user.get('location', ''),
-                skills=user.get('skills', []),
-                certification_status='certified'
-            )
-        except User.DoesNotExist:
-            messages.error(request, 'User account not found')
-            return redirect('login')
+            expert = Expert.objects.get(user=user_obj)
+        except Expert.DoesNotExist:
+            # Try finding by OXID
+            try:
+                expert = Expert.objects.get(oxid=user.get('oxid'))
+                # Associate with user if found
+                if not expert.user:
+                    expert.user = user_obj
+                    expert.save()
+            except Expert.DoesNotExist:
+                # Create new Expert profile
+                expert = Expert.objects.create(
+                    user=user_obj,
+                    oxid=user.get('oxid'),
+                    name=user.get('name'),
+                    title=user.get('title', 'Professional'),
+                    email=user.get('email'),
+                    bio=user.get('bio', ''),
+                    location=user.get('location', ''),
+                    skills=user.get('skills', []),
+                    certification_status='certified'
+                )
+    except User.DoesNotExist:
+        messages.error(request, 'User account not found')
+        return redirect('login')
     
     # Get user's projects from database
     projects = expert.projects.all()
