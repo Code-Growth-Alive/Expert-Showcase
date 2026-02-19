@@ -1,1 +1,160 @@
 {% extends 'base.html' %}
+
+{% block title %}Register - Urban Track AI{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[calc(100vh-4rem)] bg-secondary/10">
+    <div class="card w-full max-w-md p-8">
+        <div class="space-y-1 mb-6">
+            <h1 class="text-2xl font-serif font-bold text-center">Join Urban Track AI</h1>
+            <p class="text-center text-sm text-muted-foreground">
+                <span id="role-description">Create your certified expert profile.</span>
+            </p>
+        </div>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <!-- Role Selection -->
+            <div class="space-y-3">
+                <label class="text-sm font-medium">I am a:</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button
+                        type="button"
+                        data-role="expert"
+                        class="role-btn p-2 rounded-lg border-2 transition text-xs font-medium capitalize border-primary bg-primary/10"
+                        onclick="selectRole('expert', this)"
+                    >
+                        🏢 Expert
+                    </button>
+                    <button
+                        type="button"
+                        data-role="company"
+                        class="role-btn p-2 rounded-lg border-2 transition text-xs font-medium capitalize border-muted hover:border-muted-foreground"
+                        onclick="selectRole('company', this)"
+                    >
+                        🤝 Firm
+                    </button>
+                    <button
+                        type="button"
+                        data-role="donor"
+                        class="role-btn p-2 rounded-lg border-2 transition text-xs font-medium capitalize border-muted hover:border-muted-foreground"
+                        onclick="selectRole('donor', this)"
+                    >
+                        💰 Donor
+                    </button>
+                </div>
+                <input type="hidden" id="user_role" name="user_role" value="expert" />
+            </div>
+
+            <div class="space-y-2">
+                <label for="name" class="text-sm font-medium">Full Name</label>
+                <input 
+                    id="name"
+                    name="name"
+                    type="text" 
+                    placeholder="John Doe" 
+                    class="input"
+                    required
+                />
+            </div>
+            
+            <div class="space-y-2">
+                <label for="email" class="text-sm font-medium">Email</label>
+                <input 
+                    id="email"
+                    name="email"
+                    type="email" 
+                    placeholder="m@example.com" 
+                    class="input"
+                    required
+                />
+            </div>
+            
+            <div class="space-y-2">
+                <label for="title" class="text-sm font-medium">
+                    <span id="title-label">Professional Title</span>
+                </label>
+                <input 
+                    id="title"
+                    name="title"
+                    type="text" 
+                    placeholder="e.g. Senior Urban Planner" 
+                    class="input"
+                    required
+                />
+            </div>
+            
+            <div class="space-y-2">
+                <label for="password" class="text-sm font-medium">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Choose a strong password"
+                    class="input"
+                    required
+                />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full">
+                <span id="submit-text">Get Certified</span>
+            </button>
+            
+            <div class="text-center text-sm text-muted-foreground">
+                Already have an account?{' '}
+                <a href="{% url 'login' %}" class="text-primary hover:underline font-medium">Log in</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function selectRole(role, button) {
+        // Update hidden input
+        document.getElementById('user_role').value = role;
+        
+        // Update button styles
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.classList.remove('border-primary', 'bg-primary/10');
+            btn.classList.add('border-muted', 'hover:border-muted-foreground');
+        });
+        button.classList.remove('border-muted', 'hover:border-muted-foreground');
+        button.classList.add('border-primary', 'bg-primary/10');
+        
+        // Update descriptive text
+        const descriptions = {
+            expert: 'Create your certified expert profile.',
+            company: 'Register your firm to recruit certified experts.',
+            donor: 'Track project impact and transparency.'
+        };
+        document.getElementById('role-description').textContent = descriptions[role];
+        
+        // Update title label
+        const titleLabels = {
+            expert: 'Professional Title',
+            company: 'Organization Name',
+            donor: 'Organization Name'
+        };
+        document.getElementById('title-label').textContent = titleLabels[role];
+        
+        // Update placeholder
+        const placeholders = {
+            expert: 'e.g. Senior Urban Planner',
+            company: 'e.g. Urban Planning Consultants Inc.',
+            donor: 'e.g. Development Agency Foundation'
+        };
+        document.getElementById('title').placeholder = placeholders[role];
+        
+        // Update submit button text
+        const submitTexts = {
+            expert: 'Get Certified',
+            company: 'Register',
+            donor: 'Register'
+        };
+        document.getElementById('submit-text').textContent = submitTexts[role];
+    }
+    
+    lucide.createIcons();
+</script>
+{% endblock %}
