@@ -1,3 +1,279 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.utils import timezone
+from datetime import datetime
 
-# Create your views here.
+
+# Sample data (replace with actual database queries)
+SAMPLE_EXPERTS = [
+    {
+        'id': 1,
+        'oxid': 'OX-839210',
+        'name': 'Elena Rodriguez',
+        'title': 'Senior Urban Planner',
+        'bio': 'Experienced urban planner with 15+ years in sustainable city development across Africa. Specialized in participatory planning and community-driven design.',
+        'avatar': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Elena',
+        'skills': ['Urban Planning', 'GIS Mapping', 'Community Engagement', 'Policy Analysis', 'Sustainable Development'],
+        'location': 'Nairobi, Kenya',
+        'email': 'elena@example.com',
+        'projects_count': 12,
+        'created_at': datetime(2020, 3, 15),
+        'user_role': 'expert',
+        'certification_status': 'certified',
+    },
+    {
+        'id': 2,
+        'oxid': 'OX-742891',
+        'name': 'Marcus Okonkwo',
+        'title': 'Infrastructure Engineer',
+        'bio': 'Civil engineer focused on resilient infrastructure and smart city technologies. Led major bridge and transit projects in West Africa.',
+        'avatar': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Marcus',
+        'skills': ['Civil Engineering', 'Infrastructure Design', 'Project Management', 'BIM', 'Smart Cities'],
+        'location': 'Lagos, Nigeria',
+        'email': 'marcus@example.com',
+        'projects_count': 8,
+        'created_at': datetime(2019, 7, 20),
+        'user_role': 'expert',
+        'certification_status': 'certified',
+    },
+    {
+        'id': 3,
+        'oxid': 'OX-561203',
+        'name': 'Amara Diallo',
+        'title': 'Housing & Settlement Specialist',
+        'bio': 'Expert in affordable housing and informal settlement upgrading. Advocate for inclusive urban development and community-led initiatives.',
+        'avatar': 'https://api.dicebear.com/7.x/avataaars/svg?seed=Amara',
+        'skills': ['Housing Policy', 'Settlement Upgrading', 'Social Impact', 'Community Development', 'Urban Design'],
+        'location': 'Dakar, Senegal',
+        'email': 'amara@example.com',
+        'projects_count': 15,
+        'created_at': datetime(2018, 11, 5),
+        'user_role': 'expert',
+        'certification_status': 'certified',
+    },
+]
+
+SAMPLE_PROJECTS = {
+    'OX-839210': [
+        {
+            'id': 1,
+            'title': 'Kibera Settlement Upgrading',
+            'description': 'Led comprehensive upgrading of informal settlements with community participation, improving infrastructure and housing quality.',
+            'category': 'Urban Planning',
+            'date': '2022-2023',
+            'skills': ['Community Engagement', 'GIS Mapping', 'Urban Design'],
+            'imageUrl': 'https://images.unsplash.com/photo-1590337129924-6f0db5ebe5ca?w=600',
+        },
+        {
+            'id': 2,
+            'title': 'Green Transit Corridors',
+            'description': 'Designed sustainable transit-oriented development corridors integrating green spaces and pedestrian infrastructure.',
+            'category': 'Transportation',
+            'date': '2021',
+            'skills': ['Urban Planning', 'Sustainable Development', 'GIS'],
+            'imageUrl': 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600',
+        },
+    ],
+    'OX-742891': [
+        {
+            'id': 3,
+            'title': 'Third Mainland Bridge Rehabilitation',
+            'description': 'Structural assessment and rehabilitation design for one of Africas longest bridges, ensuring 50-year lifespan extension.',
+            'category': 'Infrastructure',
+            'date': '2022',
+            'skills': ['Civil Engineering', 'Structural Analysis', 'Project Management'],
+            'imageUrl': 'https://images.unsplash.com/photo-1576053139183-835a123c0c37?w=600',
+        },
+    ],
+}
+
+SAMPLE_JOBS = [
+    {
+        'id': 'job-1',
+        'title': 'Urban Settlement Upgrading Project Lead',
+        'description': 'Leading comprehensive settlement upgrading program with community engagement. Seeking experienced urban planner with GIS expertise.',
+        'jobType': 'opportunity',
+        'requiredSkills': ['Urban Planning', 'GIS Mapping', 'Community Engagement', 'Project Management'],
+        'location': 'Nairobi, Kenya',
+        'budgetMin': '$15,000',
+        'budgetMax': '$25,000',
+        'duration': '6-8 months',
+        'successProbability': 'high',
+        'validationStatus': 'validated',
+        'postedBy': 'City Planning Authority',
+        'postedAt': datetime(2025, 12, 20),
+        'applicants': 3,
+    },
+    {
+        'id': 'job-2',
+        'title': 'Sustainable Housing Design Consultant',
+        'description': 'Design sustainable, affordable housing units using eco-friendly materials and innovative construction techniques.',
+        'jobType': 'consulting',
+        'requiredSkills': ['Architectural Design', 'Sustainability', 'BIM', 'Building Code Compliance'],
+        'location': 'Lagos, Nigeria',
+        'budgetMin': '$8,000',
+        'budgetMax': '$15,000',
+        'duration': '3-4 months',
+        'successProbability': 'medium',
+        'validationStatus': 'validated',
+        'postedBy': 'Housing Development NGO',
+        'postedAt': datetime(2025, 12, 18),
+        'applicants': 5,
+    },
+]
+
+
+def home(request):
+    """Home page with experts listing"""
+    search_query = request.GET.get('search', '')
+    experts = SAMPLE_EXPERTS
+    
+    if search_query:
+        search_lower = search_query.lower()
+        experts = [
+            e for e in SAMPLE_EXPERTS
+            if search_lower in e['name'].lower()
+            or search_lower in e['title'].lower()
+            or search_lower in e['oxid'].lower()
+            or any(search_lower in skill.lower() for skill in e['skills'])
+        ]
+    
+    return render(request, 'home.html', {
+        'experts': experts,
+        'search_query': search_query,
+    })
+
+
+def login_view(request):
+    """Login page"""
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        
+        # Simple demo authentication
+        for expert in SAMPLE_EXPERTS:
+            if expert['email'] == email:
+                # Store user info in session
+                request.session['user'] = expert
+                messages.success(request, 'Welcome back!')
+                return redirect('dashboard')
+        
+        messages.error(request, 'Invalid credentials. Try elena@example.com or marcus@example.com')
+    
+    return render(request, 'login.html')
+
+
+def register_view(request):
+    """Registration page"""
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        title = request.POST.get('title')
+        user_role = request.POST.get('user_role', 'expert')
+        
+        # Create new user (simplified)
+        new_user = {
+            'id': len(SAMPLE_EXPERTS) + 1,
+            'oxid': f'OX-{100000 + len(SAMPLE_EXPERTS)}',
+            'name': name,
+            'email': email,
+            'title': title,
+            'bio': '',
+            'avatar': f'https://api.dicebear.com/7.x/avataaars/svg?seed={name}',
+            'skills': [],
+            'location': '',
+            'projects_count': 0,
+            'created_at': timezone.now(),
+            'user_role': user_role,
+            'certification_status': 'pending',
+        }
+        
+        request.session['user'] = new_user
+        messages.success(request, f'Account created! Your OXID is {new_user["oxid"]}')
+        return redirect('dashboard')
+    
+    return render(request, 'register.html')
+
+
+def logout_view(request):
+    """Logout"""
+    if 'user' in request.session:
+        del request.session['user']
+    messages.success(request, 'Logged out successfully')
+    return redirect('home')
+
+
+def dashboard(request):
+    """Dashboard router"""
+    user = request.session.get('user')
+    if not user:
+        return redirect('login')
+    
+    # Get user's projects
+    projects = SAMPLE_PROJECTS.get(user.get('oxid'), [])
+    
+    return render(request, 'dashboard.html', {
+        'projects': projects,
+    })
+
+
+def expert_profile(request, oxid):
+    """Expert profile page"""
+    expert = next((e for e in SAMPLE_EXPERTS if e['oxid'] == oxid), None)
+    if not expert:
+        messages.error(request, 'Expert not found')
+        return redirect('home')
+    
+    projects = SAMPLE_PROJECTS.get(oxid, [])
+    
+    return render(request, 'expert_profile.html', {
+        'expert': expert,
+        'projects': projects,
+    })
+
+
+def cv_generator(request):
+    """CV Generator page"""
+    user = request.session.get('user')
+    if not user:
+        return redirect('login')
+    
+    projects = SAMPLE_PROJECTS.get(user.get('oxid'), [])
+    
+    return render(request, 'cv_generator.html', {
+        'projects': projects,
+        'today': timezone.now(),
+    })
+
+
+def job_board(request):
+    """Job board page"""
+    return render(request, 'job_board.html', {
+        'jobs': SAMPLE_JOBS,
+    })
+
+
+def company_works(request, id):
+    """Company portfolio page"""
+    # Sample company data
+    company = {
+        'id': id,
+        'name': 'Urban Planning Consultants Inc.',
+    }
+    
+    tag = request.GET.get('tag', '')
+    featured = request.GET.get('featured', False)
+    page = int(request.GET.get('page', 1))
+    
+    # Sample works
+    works = []
+    
+    return render(request, 'company_works.html', {
+        'company': company,
+        'works': works,
+        'tag': tag,
+        'featured': featured,
+        'page': page,
+    })
