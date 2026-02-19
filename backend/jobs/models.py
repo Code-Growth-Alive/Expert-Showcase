@@ -42,6 +42,16 @@ class JobPost(models.Model):
         default='pending'
     )
     
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('open', 'Open'),
+            ('in_progress', 'In Progress'),
+            ('closed', 'Closed')
+        ],
+        default='open'
+    )
+    
     applicants_count = models.PositiveIntegerField(default=0)
     
     created_at = models.DateTimeField(auto_now_add=True)

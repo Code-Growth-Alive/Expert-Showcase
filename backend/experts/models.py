@@ -34,8 +34,20 @@ class Expert(models.Model):
         default='pending'
     )
     
+    availability_status = models.CharField(
+        max_length=20,
+        choices=[
+            ('available', 'Available'),
+            ('busy', 'Busy'),
+            ('unavailable', 'Unavailable')
+        ],
+        default='available'
+    )
+    
     # Additional fields
     profile_views = models.PositiveIntegerField(default=0)
+    hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    daily_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
