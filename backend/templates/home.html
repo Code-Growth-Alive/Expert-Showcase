@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Urban Track AI - Certified Urban Intelligence{% endblock %}
+
+{% block content %}
+<div class="flex flex-col min-h-[calc(100vh-4rem)]">
+    <!-- Hero Section -->
+    <section class="relative py-20 md:py-32 bg-secondary/30 overflow-hidden">
+        <div class="container px-4 md:px-6 relative z-10">
+            <div class="flex flex-col items-center text-center space-y-6 max-w-4xl mx-auto">
+                <span class="inline-flex items-center px-4 py-1 text-sm border border-primary/20 text-primary bg-primary/5 rounded-full">
+                    Digital Certification for Africa's Urban Future
+                </span>
+                <h1 class="text-4xl md:text-6xl font-serif font-bold tracking-tight text-foreground">
+                    Transparency & Credibility in <br/>
+                    <span class="text-primary italic">Urban Development</span>
+                </h1>
+                <p class="text-lg md:text-xl text-muted-foreground max-w-[800px] leading-relaxed">
+                    Urban Track AI centralizes project data and verifies professional contributions. 
+                    We generate certified profiles supported by international development agencies to build trust in the sector.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md mt-6">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"></i>
+                        <form method="get" action="{% url 'home' %}" class="w-full">
+                            <input 
+                                type="text"
+                                name="search"
+                                placeholder="Search name, title, skills, or OXID" 
+                                class="pl-10 h-11 w-full rounded-lg border border-primary/20 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                value="{{ search_query }}"
+                            />
+                        </form>
+                    </div>
+                    <a href="{% url 'register' %}" class="btn btn-primary h-11 px-8 whitespace-nowrap">Get Certified</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Abstract Background Decoration -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl -z-10"></div>
+    </section>
+
+    <!-- Mission Grid -->
+    <section class="py-12 bg-background border-y border-border/50">
+        <div class="container px-4 md:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="flex flex-col items-center text-center p-4">
+                    <div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                        <i data-lucide="check-circle-2" class="h-6 w-6 text-primary"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Verified Contributions</h3>
+                    <p class="text-sm text-muted-foreground">Every project and professional contribution is digitally verified and tracked via OXID.</p>
+                </div>
+                <div class="flex flex-col items-center text-center p-4">
+                    <div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                        <i data-lucide="search" class="h-6 w-6 text-primary"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Centralized Intelligence</h3>
+                    <p class="text-sm text-muted-foreground">A unified database of urban projects across Africa, bringing transparency to the sector.</p>
+                </div>
+                <div class="flex flex-col items-center text-center p-4">
+                    <div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                        <span class="text-primary font-bold text-sm">AI</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Agency Support</h3>
+                    <p class="text-sm text-muted-foreground">Generated profiles and CVs are standardized and recognized by international development agencies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experts Grid -->
+    <section class="py-16 md:py-24 bg-background">
+        <div class="container px-4 md:px-6">
+            <div class="flex items-center justify-between mb-12">
+                <div>
+                    <h2 class="text-3xl font-serif font-bold tracking-tight">Certified Experts</h2>
+                    <p class="text-muted-foreground mt-2">Browse professionals with verified project histories.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for expert in experts %}
+                <a href="{% url 'expert_profile' expert.oxid %}" class="block group h-full">
+                    <div class="card h-full card-hover border-primary/10 bg-card overflow-hidden">
+                        <div class="flex flex-row items-center gap-4 p-6 pb-4 bg-secondary/10">
+                            <div class="relative h-16 w-16 rounded-full overflow-hidden border-2 border-background shadow-sm">
+                                <img 
+                                    src="{{ expert.avatar|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:expert.name }}" 
+                                    alt="{{ expert.name }}"
+                                    class="h-full w-full object-cover"
+                                />
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold group-hover:text-primary transition-colors">
+                                    {{ expert.name }}
+                                </h3>
+                                <p class="flex items-center gap-2 mt-1 font-mono text-xs text-muted-foreground">
+                                    <span class="text-accent font-bold">● {{ expert.oxid }}</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="p-6 pt-6">
+                            <h4 class="font-medium text-foreground mb-2">{{ expert.title }}</h4>
+                            <p class="text-sm text-muted-foreground line-clamp-3 mb-4">
+                                {{ expert.bio }}
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                {% for skill in expert.skills|slice:":3" %}
+                                <span class="badge badge-secondary text-xs font-normal">
+                                    {{ skill }}
+                                </span>
+                                {% endfor %}
+                                {% if expert.skills|length > 3 %}
+                                <span class="badge badge-outline text-xs font-normal">
+                                    +{{ expert.skills|length|add:"-3" }} more
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6">
+                            <div class="flex items-center justify-between text-xs text-muted-foreground">
+                                <span class="flex items-center gap-1">
+                                    <i data-lucide="folder" class="h-3 w-3"></i>
+                                    {{ expert.projects_count|default:0 }} Projects
+                                </span>
+                                <span class="flex items-center gap-1 text-primary font-medium">
+                                    View Profile
+                                    <i data-lucide="arrow-right" class="h-3 w-3"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="col-span-full text-center py-12">
+                    <p class="text-muted-foreground">No experts found. Try a different search.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // Initialize icons
+    lucide.createIcons();
+</script>
+{% endblock %}
