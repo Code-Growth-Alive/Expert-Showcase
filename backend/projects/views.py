@@ -230,16 +230,26 @@ def dashboard(request):
 
 def expert_profile(request, oxid):
     """Expert profile page"""
-    expert = next((e for e in SAMPLE_EXPERTS if e['oxid'] == oxid), None)
-    if not expert:
+    try:
+        expert = Expert.objects.get(oxid=oxid)
+    except Expert.DoesNotExist:
         messages.error(request, 'Expert not found')
         return redirect('home')
     
-    projects = SAMPLE_PROJECTS.get(oxid, [])
+    # Get projects from database
+    projects = expert.projects.all()
+    
+    # Get CV components
+    education = expert.education.all()
+    certifications = expert.certifications.all()
+    experiences = expert.experiences.all()
     
     return render(request, 'expert_profile.html', {
         'expert': expert,
         'projects': projects,
+        'education': education,
+        'certifications': certifications,
+        'experiences': experiences,
     })
 
 

@@ -98,7 +98,7 @@
                 <div class="flex items-center gap-4 p-6 pb-4 bg-secondary/10">
                     <div class="relative h-16 w-16 rounded-full overflow-hidden border-2 border-background shadow-sm shrink-0">
                         <img 
-                            src="{% if expert.avatar %}{{ expert.avatar.url }}{% elif expert.avatar_url %}{{ expert.avatar_url }}{% else %}https://api.dicebear.com/7.x/avataaars/svg?seed={{ expert.name }}{% endif %}" 
+                            src="{% if expert.avatar %}{{ expert.avatar.url }}{% elif expert.avatar_url %}{{ expert.avatar_url }}{% else %}https://api.dicebear.com/7.x/avataaars/svg?seed={{ expert.name|urlencode }}{% endif %}" 
                             alt="{{ expert.name }}"
                             class="h-full w-full object-cover"
                         />
