@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Company Portfolio - Urban Track AI{% endblock %}
+
+{% block content %}
+<div class="container px-4 md:px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-serif font-bold">{{ company.name }} Portfolio</h1>
+            <p class="text-sm text-muted-foreground">Showcase of projects and works by this company.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <form method="get" class="flex gap-2">
+                <input 
+                    type="text" 
+                    name="tag" 
+                    placeholder="Filter by tag" 
+                    value="{{ tag }}"
+                    class="input text-sm"
+                />
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="featured" {% if featured %}checked{% endif %} class="rounded" />
+                    <span>Featured</span>
+                </label>
+                <button type="submit" class="btn btn-primary text-sm">Apply</button>
+            </form>
+        </div>
+    </div>
+
+    {% if works %}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for work in works %}
+        <div class="card overflow-hidden card-hover">
+            <div class="h-44 overflow-hidden bg-muted">
+                <img 
+                    src="{{ work.preview_url|default:work.image_url|default:'https://via.placeholder.com/400x300?text=Project' }}" 
+                    alt="{{ work.title }}"
+                    class="w-full h-full object-cover"
+                />
+            </div>
+            <div class="p-4">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <h3 class="font-bold text-sm">{{ work.title }}</h3>
+                    {% if work.featured %}
+                    <span class="badge badge-primary text-xs">Featured</span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-muted-foreground line-clamp-2 mb-3">{{ work.description }}</p>
+                
+                {% if work.tags %}
+                <div class="flex flex-wrap gap-2 mb-3">
+                    {% for tag in work.tags %}
+                    <span class="badge badge-outline text-xs">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if work.link %}
+                <a href="{{ work.link }}" target="_blank" class="text-xs text-primary hover:underline flex items-center gap-1">
+                    View Project <i data-lucide="external-link" class="h-3 w-3"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex items-center justify-between mt-6">
+        <div class="flex gap-2">
+            {% if page > 1 %}
+            <a href="?page={{ page|add:'-1' }}{% if tag %}&tag={{ tag }}{% endif %}{% if featured %}&featured=true{% endif %}" class="btn btn-outline text-sm">
+                Previous
+            </a>
+            {% endif %}
+            <a href="?page={{ page|add:'1' }}{% if tag %}&tag={{ tag }}{% endif %}{% if featured %}&featured=true{% endif %}" class="btn btn-outline text-sm">
+                Next
+            </a>
+        </div>
+        <div class="text-sm text-muted-foreground">Page {{ page }}</div>
+    </div>
+    {% else %}
+    <div class="card p-12 text-center">
+        <i data-lucide="folder-open" class="h-12 w-12 text-muted-foreground mx-auto mb-4"></i>
+        <h3 class="text-lg font-bold mb-2">No Works Found</h3>
+        <p class="text-muted-foreground">This company hasn't added any portfolio items yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}
