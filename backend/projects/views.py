@@ -307,10 +307,40 @@ def cv_generator(request):
     if not user:
         return redirect('login')
     
-    # Get projects from sample data (for now)
-    projects = SAMPLE_PROJECTS.get(user.get('oxid'), [])
+    # Get or create Expert profile
+    from users.models import User
+    expert = None
+    try:
+        user_obj = User.objects.get(email=user.get('email'))
+        
+        # Try to get Expert profile by user first, then by OXID
+        try:
+            expert = Expert.objects.get(user=user_obj)
+        except Expert.DoesNotExist:
+            try:
+                expert = Expert.objects.get(oxid=user.get('oxid'))
+                # Associate with user if found
+                if not expert.user:
+                    expert.user = user_obj
+                    expert.save()
+            except Expert.DoesNotExist:
+                # Create new Expert profile
+                expert = Expert.objects.create(
+                    user=user_obj,
+                    oxid=user.get('oxid'),
+                    name=user.get('name'),
+                    title=user.get('title', 'Professional'),
+                    email=user.get('email'),
+                    bio=user.get('bio', ''),
+                    location=user.get('location', ''),
+                    skills=user.get('skills', []),
+                    certification_status='certified'
+                )
+    except User.DoesNotExist:
+        messages.error(request, 'User account not found')
+        return redirect('login')
     
-    # Try to get expert profile from database for CV components
+    # Get CV components from database
     cv_data = {
         'education': [],
         'experiences': [],
@@ -318,10 +348,10 @@ def cv_generator(request):
         'languages': [],
         'publications': [],
         'awards': [],
+        'projects': [],
     }
     
-    try:
-        expert = Expert.objects.get(oxid=user.get('oxid'))
+    if expert:
         cv_data = {
             'education': expert.education.all(),
             'experiences': expert.experiences.all(),
@@ -329,12 +359,10 @@ def cv_generator(request):
             'languages': expert.languages.all(),
             'publications': expert.publications.all(),
             'awards': expert.awards.all(),
+            'projects': expert.projects.all(),
         }
-    except Expert.DoesNotExist:
-        pass
     
     return render(request, 'cv_generator.html', {
-        'projects': projects,
         'today': timezone.now(),
         **cv_data,
     })
