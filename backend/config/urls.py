@@ -45,6 +45,10 @@ urlpatterns = [
     # Job Board
     path("job-board/", views.job_board, name="job_board"),
     
+    # Project Management
+    path("projects/add/", views.add_project, name="add_project"),
+    path("projects/<int:project_id>/delete/", views.delete_project, name="delete_project"),
+    
     # Company Works
     path("companies/<int:id>/works/", views.company_works, name="company_works"),
 ]

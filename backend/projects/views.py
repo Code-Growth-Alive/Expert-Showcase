@@ -264,6 +264,62 @@ def job_board(request):
     })
 
 
+def add_project(request):
+    """Add a new project"""
+    if request.method == 'POST':
+        user = request.session.get('user')
+        if not user:
+            return redirect('login')
+        
+        title = request.POST.get('title')
+        description = request.POST.get('description')
+        category = request.POST.get('category')
+        date = request.POST.get('date')
+        skills = request.POST.get('skills', '').split(',')
+        skills = [s.strip() for s in skills if s.strip()]
+        
+        # Create new project (in-memory for now)
+        new_project = {
+            'id': len(SAMPLE_PROJECTS.get(user.get('oxid'), [])) + 1,
+            'title': title,
+            'description': description,
+            'category': category,
+            'date': date,
+            'skills': skills,
+            'imageUrl': 'https://images.unsplash.com/photo-1590337129924-6f0db5ebe5ca?w=600',
+        }
+        
+        oxid = user.get('oxid')
+        if oxid not in SAMPLE_PROJECTS:
+            SAMPLE_PROJECTS[oxid] = []
+        SAMPLE_PROJECTS[oxid].append(new_project)
+        
+        messages.success(request, 'Project added successfully!')
+        return redirect('dashboard')
+    
+    return redirect('dashboard')
+
+
+def delete_project(request, project_id):
+    """Delete a project"""
+    if request.method == 'POST':
+        user = request.session.get('user')
+        if not user:
+            return redirect('login')
+        
+        oxid = user.get('oxid')
+        if oxid in SAMPLE_PROJECTS:
+            SAMPLE_PROJECTS[oxid] = [
+                p for p in SAMPLE_PROJECTS[oxid] 
+                if p['id'] != int(project_id)
+            ]
+            messages.success(request, 'Project deleted successfully!')
+        
+        return redirect('dashboard')
+    
+    return redirect('dashboard')
+
+
 def company_works(request, id):
     """Company portfolio page"""
     # Sample company data
