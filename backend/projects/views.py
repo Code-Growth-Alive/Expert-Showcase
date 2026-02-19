@@ -249,11 +249,36 @@ def cv_generator(request):
     if not user:
         return redirect('login')
     
+    # Get projects from sample data (for now)
     projects = SAMPLE_PROJECTS.get(user.get('oxid'), [])
+    
+    # Try to get expert profile from database for CV components
+    cv_data = {
+        'education': [],
+        'experiences': [],
+        'certifications': [],
+        'languages': [],
+        'publications': [],
+        'awards': [],
+    }
+    
+    try:
+        expert = Expert.objects.get(oxid=user.get('oxid'))
+        cv_data = {
+            'education': expert.education.all(),
+            'experiences': expert.experiences.all(),
+            'certifications': expert.certifications.all(),
+            'languages': expert.languages.all(),
+            'publications': expert.publications.all(),
+            'awards': expert.awards.all(),
+        }
+    except Expert.DoesNotExist:
+        pass
     
     return render(request, 'cv_generator.html', {
         'projects': projects,
         'today': timezone.now(),
+        **cv_data,
     })
 
 
