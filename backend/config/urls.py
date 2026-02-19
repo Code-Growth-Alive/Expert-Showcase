@@ -21,6 +21,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from projects import views
 from experts import views as expert_views
+from jobs import views as job_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -64,6 +65,17 @@ urlpatterns = [
     path("cv/award/add/", expert_views.add_award, name="add_award"),
     path("cv/award/<int:id>/delete/", expert_views.delete_award, name="delete_award"),
     path("cv/avatar/upload/", expert_views.upload_avatar, name="upload_avatar"),
+    
+    # Expert Search (Public - no login required)
+    path("search/", views.expert_search, name="expert_search"),
+    path("experts/", views.expert_search, name="experts_list"),
+    
+    # Job/Project Management
+    path("jobs/create/", job_views.create_job, name="create_job"),
+    path("jobs/<int:job_id>/", job_views.job_detail, name="job_detail"),
+    path("jobs/<int:job_id>/update-status/", job_views.update_job_status, name="update_job_status"),
+    path("jobs/<int:job_id>/delete/", job_views.delete_job, name="delete_job"),
+    path("my-jobs/", job_views.my_jobs, name="my_jobs"),
     
     # Company Works
     path("companies/<int:id>/works/", views.company_works, name="company_works"),
