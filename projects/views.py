@@ -299,7 +299,101 @@ def dashboard(request):
         user_obj = User.objects.get(email=user.get('email'))
         
         # Check user role and route to appropriate dashboard
-        if user.get('user_role') == 'company':
+        if user.get('user_role') == 'admin':
+            # Admin Dashboard Data
+            from jobs.models import JobPost, JobApplication
+            from django.db.models import Count
+            from django.utils import timezone
+            from datetime import timedelta
+            
+            # User Statistics
+            total_users = User.objects.count()
+            expert_count = User.objects.filter(user_role='expert').count()
+            company_count = User.objects.filter(user_role='company').count()
+            
+            # Job Statistics
+            all_jobs_queryset = JobPost.objects.all().order_by('-created_at')
+            total_jobs = all_jobs_queryset.count()
+            open_jobs = all_jobs_queryset.filter(status='open').count()
+            closed_jobs = all_jobs_queryset.filter(status='closed').count()
+            
+            # Application Statistics
+            total_applications = JobApplication.objects.count()
+            pending_applications = JobApplication.objects.filter(status='pending').count()
+            
+            # Active users (last 24 hours) - simplified version
+            yesterday = timezone.now() - timedelta(days=1)
+            active_today = User.objects.filter(last_login__gte=yesterday).count()
+            
+            # Recent users (top 20)
+            recent_users_queryset = User.objects.all().order_by('-date_joined')[:20]
+            recent_users = []
+            for u in recent_users_queryset:
+                user_data = {
+                    'name': f"{u.first_name} {u.last_name}".strip() or u.username,
+                    'email': u.email,
+                    'user_role': u.user_role,
+                    'created_at': u.date_joined,
+                    'avatar_url': None,
+                    'oxid': None
+                }
+                # Try to get expert profile for OXID
+                if u.user_role == 'expert':
+                    try:
+                        expert = Expert.objects.get(user=u)
+                        user_data['oxid'] = expert.oxid
+                        user_data['avatar_url'] = expert.avatar_url
+                    except Expert.DoesNotExist:
+                        pass
+                recent_users.append(user_data)
+            
+            # All jobs for admin view
+            all_jobs = all_jobs_queryset[:30]
+            
+            # Recent applications with details
+            recent_applications_queryset = JobApplication.objects.select_related(
+                'applicant', 'job', 'job__posted_by'
+            ).order_by('-created_at')[:30]
+            
+            recent_applications_list = []
+            for app in recent_applications_queryset:
+                app_data = {
+                    'applicant_name': f"{app.applicant.first_name} {app.applicant.last_name}".strip() or app.applicant.email,
+                    'applicant_avatar': None,
+                    'job_title': app.job.title,
+                    'job_id': app.job.id,
+                    'company_name': app.job.company_name,
+                    'status': app.status,
+                    'created_at': app.created_at
+                }
+                # Try to get expert avatar
+                try:
+                    expert = Expert.objects.get(user=app.applicant)
+                    app_data['applicant_avatar'] = expert.avatar_url
+                except Expert.DoesNotExist:
+                    pass
+                recent_applications_list.append(app_data)
+            
+            # All experts
+            all_experts = Expert.objects.all().order_by('-created_at')[:30]
+            
+            return render(request, 'dashboard.html', {
+                'total_users': total_users,
+                'expert_count': expert_count,
+                'company_count': company_count,
+                'total_jobs': total_jobs,
+                'open_jobs': open_jobs,
+                'closed_jobs': closed_jobs,
+                'total_applications': total_applications,
+                'pending_applications': pending_applications,
+                'active_today': active_today,
+                'recent_users': recent_users,
+                'all_jobs': all_jobs,
+                'recent_applications_list': recent_applications_list,
+                'all_experts': all_experts,
+            })
+        
+        elif user.get('user_role') == 'company':
             # Company Dashboard Data
             from jobs.models import JobPost, JobApplication
             from django.db.models import Count, Q

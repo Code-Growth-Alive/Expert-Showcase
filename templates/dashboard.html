@@ -5,7 +5,9 @@
 {% block content %}
 <div class="container px-4 md:px-6 py-10">
     <!-- Route to appropriate dashboard based on user role -->
-    {% if user.user_role == 'expert' %}
+    {% if user.user_role == 'admin' %}
+        {% include 'admin_dashboard.html' %}
+    {% elif user.user_role == 'expert' %}
         {% include 'expert_dashboard.html' %}
     {% elif user.user_role == 'company' %}
         {% include 'company_dashboard.html' %}
