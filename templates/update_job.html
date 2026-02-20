@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Job - Urban Track AI{% endblock %}
+
+{% block content %}
+<div class="container px-4 md:px-6 py-10">
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a href="{% url 'job_detail' job.id %}" class="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors">
+            <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
+            Back to Job Details
+        </a>
+    </div>
+
+    <div class="max-w-3xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-serif font-bold mb-2">Edit Job</h1>
+            <p class="text-muted-foreground">Update your job posting details.</p>
+        </div>
+
+        <!-- Form -->
+        <form method="post" action="{% url 'update_job' job.id %}" class="card p-8">
+            {% csrf_token %}
+            
+            <div class="space-y-6">
+                <!-- Job Title -->
+                <div>
+                    <label for="title" class="block text-sm font-medium mb-2">Job Title *</label>
+                    <input type="text" 
+                           id="title" 
+                           name="title" 
+                           required
+                           value="{{ job.title }}"
+                           placeholder="e.g., Urban Planning Consultant for Smart City Project"
+                           class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+
+                <!-- Job Type -->
+                <div>
+                    <label for="job_type" class="block text-sm font-medium mb-2">Job Type *</label>
+                    <select id="job_type" 
+                            name="job_type" 
+                            required
+                            class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="consulting" {% if job.job_type == 'consulting' %}selected{% endif %}>Consulting</option>
+                        <option value="opportunity" {% if job.job_type == 'opportunity' %}selected{% endif %}>Opportunity</option>
+                        <option value="proposal" {% if job.job_type == 'proposal' %}selected{% endif %}>Request for Proposal (RFP)</option>
+                    </select>
+                </div>
+
+                <!-- Status -->
+                <div>
+                    <label for="status" class="block text-sm font-medium mb-2">Job Status *</label>
+                    <select id="status" 
+                            name="status" 
+                            required
+                            class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="open" {% if job.status == 'open' %}selected{% endif %}>Open</option>
+                        <option value="in_progress" {% if job.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                        <option value="closed" {% if job.status == 'closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                    <p class="text-xs text-muted-foreground mt-1">Set to "Closed" to stop accepting applications</p>
+                </div>
+
+                <!-- Company Name -->
+                <div>
+                    <label for="company_name" class="block text-sm font-medium mb-2">Company Name</label>
+                    <input type="text" 
+                           id="company_name" 
+                           name="company_name" 
+                           value="{{ job.company_name }}"
+                           placeholder="Your company or organization name"
+                           class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="description" class="block text-sm font-medium mb-2">Job Description *</label>
+                    <textarea id="description" 
+                              name="description" 
+                              required
+                              rows="8"
+                              placeholder="Describe the project, responsibilities, deliverables, and any specific requirements..."
+                              class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">{{ job.description }}</textarea>
+                </div>
+
+                <!-- Location -->
+                <div>
+                    <label for="location" class="block text-sm font-medium mb-2">Location</label>
+                    <input type="text" 
+                           id="location" 
+                           name="location" 
+                           value="{{ job.location }}"
+                           placeholder="e.g., Kigali, Rwanda or Remote"
+                           class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+
+                <!-- Duration -->
+                <div>
+                    <label for="duration" class="block text-sm font-medium mb-2">Duration</label>
+                    <input type="text" 
+                           id="duration" 
+                           name="duration" 
+                           value="{{ job.duration }}"
+                           placeholder="e.g., 3 months, 6 weeks, Long-term"
+                           class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+
+                <!-- Budget Range -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="budget_min" class="block text-sm font-medium mb-2">Budget Min (USD)</label>
+                        <input type="text" 
+                               id="budget_min" 
+                               name="budget_min" 
+                               value="{{ job.budget_min }}"
+                               placeholder="e.g., $5,000"
+                               class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    <div>
+                        <label for="budget_max" class="block text-sm font-medium mb-2">Budget Max (USD)</label>
+                        <input type="text" 
+                               id="budget_max" 
+                               name="budget_max" 
+                               value="{{ job.budget_max }}"
+                               placeholder="e.g., $10,000"
+                               class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                </div>
+
+                <!-- Required Skills -->
+                <div>
+                    <label for="required_skills" class="block text-sm font-medium mb-2">Required Skills</label>
+                    <input type="text" 
+                           id="required_skills" 
+                           name="required_skills" 
+                           value="{{ skills_string }}"
+                           placeholder="e.g., Urban Planning, GIS, AutoCAD"
+                           class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <p class="text-xs text-muted-foreground mt-1">Separate skills with commas</p>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="flex gap-3 pt-6 border-t">
+                    <button type="submit" class="btn btn-primary flex-1">
+                        <i data-lucide="save" class="mr-2 h-4 w-4"></i>
+                        Save Changes
+                    </button>
+                    <a href="{% url 'job_detail' job.id %}" class="btn btn-outline flex-1">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Delete Section -->
+        <div class="card p-6 mt-6 border-destructive">
+            <h3 class="text-lg font-bold mb-2 text-destructive">Danger Zone</h3>
+            <p class="text-sm text-muted-foreground mb-4">
+                Deleting this job will permanently remove it and all associated applications. This action cannot be undone.
+            </p>
+            <form method="post" action="{% url 'delete_job' job.id %}" 
+                  onsubmit="return confirm('Are you sure you want to delete this job? This action cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline text-destructive hover:bg-destructive hover:text-white">
+                    <i data-lucide="trash-2" class="mr-2 h-4 w-4"></i>
+                    Delete Job Permanently
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}

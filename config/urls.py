@@ -74,6 +74,7 @@ urlpatterns = [
     # Job/Project Management
     path("jobs/create/", job_views.create_job, name="create_job"),
     path("jobs/<int:job_id>/", job_views.job_detail, name="job_detail"),
+    path("jobs/<int:job_id>/update/", job_views.update_job, name="update_job"),
     path("jobs/<int:job_id>/apply/", job_views.apply_job, name="apply_job"),
     path("jobs/<int:job_id>/applicants/", job_views.job_applicants, name="job_applicants"),
     path("jobs/<int:job_id>/update-status/", job_views.update_job_status, name="update_job_status"),
