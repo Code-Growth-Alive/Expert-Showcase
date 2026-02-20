@@ -520,16 +520,37 @@ def download_cv_pdf(request):
 
 def job_board(request):
     """Job board page"""
-    from jobs.models import JobPost
+    from jobs.models import JobPost, JobApplication
+    from django.db.models import Count
     
-    # Get jobs from database, fallback to sample data if empty
-    jobs = JobPost.objects.filter(status='open').order_by('-created_at')
+    # Get current user
+    user = request.session.get('user')
+    user_obj = None
+    if user:
+        try:
+            user_obj = User.objects.get(email=user.get('email'))
+        except User.DoesNotExist:
+            pass
+    
+    # Get jobs from database, annotate with real applicant count
+    jobs = JobPost.objects.filter(status='open').annotate(
+        real_applicants_count=Count('applications')
+    ).order_by('-created_at')
+    
+    # Check which jobs the user has applied to
+    applied_job_ids = []
+    if user_obj:
+        applied_job_ids = list(
+            JobApplication.objects.filter(applicant=user_obj)
+            .values_list('job_id', flat=True)
+        )
     
     if not jobs.exists():
         jobs = SAMPLE_JOBS
     
     return render(request, 'job_board.html', {
         'jobs': jobs,
+        'applied_job_ids': applied_job_ids,
     })
 
 
