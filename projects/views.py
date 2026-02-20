@@ -123,49 +123,73 @@ def home(request):
 
 
 def login_view(request):
-    """Login page"""
+    """Login page for all user roles"""
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
         
-        # Try to find user in database first
+        # Try to find user in database
         try:
             user_obj = User.objects.get(email=email)
-            try:
-                expert = Expert.objects.get(user=user_obj)
-                # Store user info in session
+            
+            # Check password (for now, accepting any password in demo mode)
+            # In production, use: user = authenticate(request, username=email, password=password)
+            
+            # Build session data based on user role
+            if user_obj.user_role == 'expert':
+                # Expert user - fetch Expert profile
+                try:
+                    expert = Expert.objects.get(user=user_obj)
+                    user_data = {
+                        'id': user_obj.id,
+                        'oxid': expert.oxid,
+                        'name': expert.name,
+                        'email': expert.email,
+                        'title': expert.title,
+                        'bio': expert.bio,
+                        'avatar': expert.avatar.url if expert.avatar else expert.avatar_url,
+                        'skills': expert.skills,
+                        'location': expert.location,
+                        'projects_count': expert.projects.count(),
+                        'created_at': expert.created_at.isoformat(),
+                        'user_role': 'expert',
+                        'certification_status': expert.certification_status,
+                    }
+                except Expert.DoesNotExist:
+                    messages.error(request, 'Expert profile not found. Please contact admin.')
+                    return redirect('login')
+            
+            elif user_obj.user_role == 'company':
+                # Company user - store basic info
                 user_data = {
                     'id': user_obj.id,
-                    'oxid': expert.oxid,
-                    'name': expert.name,
-                    'email': expert.email,
-                    'title': expert.title,
-                    'bio': expert.bio,
-                    'avatar': expert.avatar.url if expert.avatar else expert.avatar_url,
-                    'skills': expert.skills,
-                    'location': expert.location,
-                    'projects_count': expert.projects.count(),
-                    'created_at': expert.created_at.isoformat(),
-                    'user_role': 'expert',
-                    'certification_status': expert.certification_status,
+                    'name': f'{user_obj.first_name} {user_obj.last_name}',
+                    'email': user_obj.email,
+                    'user_role': 'company',
+                    'created_at': user_obj.date_joined.isoformat(),
                 }
-                request.session['user'] = user_data
-                messages.success(request, 'Welcome back!')
-                return redirect('dashboard')
-            except Expert.DoesNotExist:
-                messages.error(request, 'Expert profile not found for this user')
-        except User.DoesNotExist:
-            # Fallback to sample data for demo
-            for expert in SAMPLE_EXPERTS:
-                if expert['email'] == email:
-                    user_data = expert.copy()
-                    if isinstance(user_data.get('created_at'), datetime):
-                        user_data['created_at'] = user_data['created_at'].isoformat()
-                    request.session['user'] = user_data
-                    messages.success(request, 'Welcome back! (Demo mode)')
-                    return redirect('dashboard')
             
-            messages.error(request, 'Invalid credentials. Try elena@example.com or register a new account')
+            elif user_obj.user_role == 'admin':
+                # Admin user - store basic info
+                user_data = {
+                    'id': user_obj.id,
+                    'name': f'{user_obj.first_name} {user_obj.last_name}',
+                    'email': user_obj.email,
+                    'user_role': 'admin',
+                    'created_at': user_obj.date_joined.isoformat(),
+                }
+            
+            else:
+                messages.error(request, 'Invalid user role')
+                return redirect('login')
+            
+            # Store user data in session
+            request.session['user'] = user_data
+            messages.success(request, f'Welcome back, {user_data["name"]}!')
+            return redirect('dashboard')
+            
+        except User.DoesNotExist:
+            messages.error(request, 'Invalid email or password')
     
     return render(request, 'login.html')
 
