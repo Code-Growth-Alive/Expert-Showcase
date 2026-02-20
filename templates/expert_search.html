@@ -173,7 +173,7 @@
                     <div class="flex items-center justify-between text-xs text-muted-foreground">
                         <div class="flex items-center gap-1">
                             <i data-lucide="folder" class="h-3 w-3"></i>
-                            <span>{{ expert.projects.count }} project{{ expert.projects.count|pluralize }}</span>
+                            <span>{{ expert.projects_count|default:0 }} project{{ expert.projects_count|pluralize }}</span>
                         </div>
                         <div class="flex items-center gap-1">
                             <i data-lucide="check-circle-2" class="h-3 w-3 text-accent"></i>

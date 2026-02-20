@@ -29,7 +29,7 @@
                             </span>
                             <span class="text-xs text-muted-foreground mt-1">Verified Expert ID</span>
                             <div class="mt-3 flex gap-2 items-center">
-                                {% if expert.id == user.id %}
+                                {% if expert.oxid == user.oxid %}
                                 <a href="{% url 'expert_edit' expert.oxid %}" class="btn btn-secondary text-sm px-3 py-1">
                                     <i data-lucide="edit-2" class="mr-2 h-4 w-4"></i> Edit Profile
                                 </a>
@@ -124,7 +124,7 @@
     </div>
 
     <!-- Accreditations Section -->
-    {% if expert.accreditations %}
+    {% if certifications %}
     <div class="container px-4 md:px-6 py-12">
         <div class="mb-8">
             <h2 class="text-2xl font-serif font-bold mb-2">Accreditations & Certifications</h2>
@@ -132,7 +132,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {% for acc in expert.accreditations %}
+            {% for acc in certifications %}
             <div class="card p-4 flex items-center gap-4">
                 <div class="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
                     <i data-lucide="award" class="h-6 w-6 text-accent"></i>
