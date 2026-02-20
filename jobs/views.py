@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.db.models import Count
-from jobs.models import JobPost, JobApplication
+from jobs.models import JobPost, JobApplication, JobType
 from experts.matching import suggest_experts_for_job
 
 
@@ -23,7 +23,7 @@ def create_job(request):
             title = request.POST.get('title', '').strip()
             description = request.POST.get('description', '').strip()
             company_name = request.POST.get('company_name', '').strip()
-            job_type = request.POST.get('job_type', 'consulting')
+            job_type_id = request.POST.get('job_type')
             location = request.POST.get('location', '').strip()
             duration = request.POST.get('duration', '').strip()
             budget_min = request.POST.get('budget_min', '').strip()
@@ -31,8 +31,15 @@ def create_job(request):
             skills_input = request.POST.get('required_skills', '').strip()
             
             # Validate required fields
-            if not title or not description:
-                messages.error(request, 'Title and description are required.')
+            if not title or not description or not job_type_id:
+                messages.error(request, 'Title, description, and job type are required.')
+                return redirect('create_job')
+            
+            # Get JobType instance
+            try:
+                job_type = JobType.objects.get(id=job_type_id, is_active=True)
+            except JobType.DoesNotExist:
+                messages.error(request, 'Invalid job type selected.')
                 return redirect('create_job')
             
             # Parse skills (comma-separated)
@@ -69,7 +76,8 @@ def create_job(request):
             return redirect('create_job')
     
     # GET request - show form
-    return render(request, 'create_job.html', {})
+    job_types = JobType.objects.filter(is_active=True).order_by('name')
+    return render(request, 'create_job.html', {'job_types': job_types})
 
 
 def job_detail(request, job_id):
@@ -258,7 +266,7 @@ def update_job(request, job_id):
             title = request.POST.get('title', '').strip()
             description = request.POST.get('description', '').strip()
             company_name = request.POST.get('company_name', '').strip()
-            job_type = request.POST.get('job_type', 'consulting')
+            job_type_id = request.POST.get('job_type')
             location = request.POST.get('location', '').strip()
             duration = request.POST.get('duration', '').strip()
             budget_min = request.POST.get('budget_min', '').strip()
@@ -267,9 +275,18 @@ def update_job(request, job_id):
             status = request.POST.get('status', 'open')
             
             # Validate required fields
-            if not title or not description:
-                messages.error(request, 'Title and description are required.')
-                return render(request, 'update_job.html', {'job': job})
+            if not title or not description or not job_type_id:
+                messages.error(request, 'Title, description, and job type are required.')
+                job_types = JobType.objects.filter(is_active=True).order_by('name')
+                return render(request, 'update_job.html', {'job': job, 'job_types': job_types})
+            
+            # Get JobType instance
+            try:
+                job_type = JobType.objects.get(id=job_type_id, is_active=True)
+            except JobType.DoesNotExist:
+                messages.error(request, 'Invalid job type selected.')
+                job_types = JobType.objects.filter(is_active=True).order_by('name')
+                return render(request, 'update_job.html', {'job': job, 'job_types': job_types})
             
             # Parse skills (comma-separated)
             required_skills = [s.strip() for s in skills_input.split(',') if s.strip()]
@@ -293,10 +310,12 @@ def update_job(request, job_id):
         # GET request - show form
         # Convert skills list to comma-separated string for the form
         skills_string = ', '.join(job.required_skills) if job.required_skills else ''
+        job_types = JobType.objects.filter(is_active=True).order_by('name')
         
         return render(request, 'update_job.html', {
             'job': job,
             'skills_string': skills_string,
+            'job_types': job_types,
         })
         
     except User.DoesNotExist:
