@@ -1,0 +1,307 @@
+<!-- Admin Dashboard Partial - Included in dashboard.html -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+    <div>
+        <h1 class="text-3xl font-serif font-bold tracking-tight">Admin Dashboard</h1>
+        <p class="text-muted-foreground mt-1">Manage platform users, jobs, and system settings.</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <span class="px-3 py-2 rounded-lg bg-accent text-accent-foreground font-medium text-sm">
+            <i data-lucide="shield-check" class="inline h-4 w-4 mr-1"></i>
+            Administrator
+        </span>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Total Users</span>
+            <i data-lucide="users" class="h-4 w-4 text-primary"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ total_users|default:0 }}</p>
+        <p class="text-xs text-muted-foreground mt-1">
+            {{ expert_count|default:0 }} experts, {{ company_count|default:0 }} companies
+        </p>
+    </div>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Total Jobs</span>
+            <i data-lucide="briefcase" class="h-4 w-4 text-primary"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ total_jobs|default:0 }}</p>
+        <p class="text-xs text-muted-foreground mt-1">
+            {{ open_jobs|default:0 }} open, {{ closed_jobs|default:0 }} closed
+        </p>
+    </div>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Applications</span>
+            <i data-lucide="file-text" class="h-4 w-4 text-primary"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ total_applications|default:0 }}</p>
+        <p class="text-xs text-muted-foreground mt-1">
+            {{ pending_applications|default:0 }} pending review
+        </p>
+    </div>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Active Today</span>
+            <i data-lucide="activity" class="h-4 w-4 text-green-600"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ active_today|default:0 }}</p>
+        <p class="text-xs text-muted-foreground mt-1">
+            Users active in last 24h
+        </p>
+    </div>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="flex gap-2 mb-6 border-b border-border">
+    <button class="admin-tab-btn px-4 py-2 font-medium text-sm border-b-2 border-primary text-primary" onclick="switchTab('users')">
+        Users
+    </button>
+    <button class="admin-tab-btn px-4 py-2 font-medium text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground" onclick="switchTab('jobs')">
+        Jobs
+    </button>
+    <button class="admin-tab-btn px-4 py-2 font-medium text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground" onclick="switchTab('applications')">
+        Applications
+    </button>
+    <button class="admin-tab-btn px-4 py-2 font-medium text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground" onclick="switchTab('experts')">
+        Experts
+    </button>
+</div>
+
+<!-- Users Tab -->
+<div id="users-tab" class="admin-tab-content">
+    <div class="mb-6">
+        <h2 class="text-2xl font-serif font-bold mb-4">User Management</h2>
+        <div class="flex gap-3 mb-4">
+            <input type="text" 
+                   id="user-search" 
+                   placeholder="Search users by name or email..." 
+                   class="flex-1 px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+            <select id="user-role-filter" class="px-4 py-2 border rounded-md">
+                <option value="">All Roles</option>
+                <option value="expert">Experts</option>
+                <option value="company">Companies</option>
+                <option value="admin">Admins</option>
+            </select>
+        </div>
+    </div>
+    
+    {% if recent_users %}
+    <div class="grid grid-cols-1 gap-4">
+        {% for user_data in recent_users %}
+        <div class="card p-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <img src="{% if user_data.avatar_url %}{{ user_data.avatar_url }}{% else %}https://api.dicebear.com/7.x/avataaars/svg?seed={{ user_data.email }}{% endif %}" 
+                         alt="{{ user_data.name }}"
+                         class="h-12 w-12 rounded-full object-cover">
+                    <div>
+                        <h3 class="font-bold">{{ user_data.name|default:user_data.email }}</h3>
+                        <p class="text-sm text-muted-foreground">{{ user_data.email }}</p>
+                        {% if user_data.oxid %}
+                        <p class="text-xs text-muted-foreground font-mono mt-1">{{ user_data.oxid }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    {% if user_data.user_role == 'expert' %}
+                    <span class="badge badge-primary">Expert</span>
+                    {% elif user_data.user_role == 'company' %}
+                    <span class="badge badge-secondary">Company</span>
+                    {% elif user_data.user_role == 'admin' %}
+                    <span class="badge badge-accent">Admin</span>
+                    {% endif %}
+                    <span class="text-xs text-muted-foreground">
+                        Joined {{ user_data.created_at|date:"M d, Y" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-12 text-center">
+        <i data-lucide="users" class="h-16 w-16 text-muted-foreground mx-auto mb-4"></i>
+        <p class="text-muted-foreground">No users found.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Jobs Tab -->
+<div id="jobs-tab" class="admin-tab-content hidden">
+    <div class="mb-6">
+        <h2 class="text-2xl font-serif font-bold mb-4">Job Postings</h2>
+    </div>
+    
+    {% if all_jobs %}
+    <div class="grid grid-cols-1 gap-4">
+        {% for job in all_jobs %}
+        <div class="card p-6">
+            <div class="flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2">
+                        <h3 class="text-lg font-bold">{{ job.title }}</h3>
+                        {% if job.status == 'open' %}
+                        <span class="badge" style="background-color: #10b981; color: white;">Open</span>
+                        {% elif job.status == 'in_progress' %}
+                        <span class="badge" style="background-color: #f59e0b; color: white;">In Progress</span>
+                        {% else %}
+                        <span class="badge" style="background-color: #6b7280; color: white;">Closed</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-muted-foreground mb-2">
+                        Posted by {{ job.company_name }} on {{ job.created_at|date:"M d, Y" }}
+                    </p>
+                    <div class="flex items-center gap-4 text-sm text-muted-foreground">
+                        {% if job.location %}
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="map-pin" class="h-3 w-3"></i>
+                            {{ job.location }}
+                        </span>
+                        {% endif %}
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="users" class="h-3 w-3"></i>
+                            {{ job.applicants_count }} applicant{{ job.applicants_count|pluralize }}
+                        </span>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{% url 'job_detail' job.id %}" class="btn btn-outline text-sm">
+                        <i data-lucide="eye" class="mr-2 h-4 w-4"></i>
+                        View
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-12 text-center">
+        <i data-lucide="briefcase" class="h-16 w-16 text-muted-foreground mx-auto mb-4"></i>
+        <p class="text-muted-foreground">No job postings found.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Applications Tab -->
+<div id="applications-tab" class="admin-tab-content hidden">
+    <div class="mb-6">
+        <h2 class="text-2xl font-serif font-bold mb-4">Recent Applications</h2>
+    </div>
+    
+    {% if recent_applications_list %}
+    <div class="grid grid-cols-1 gap-4">
+        {% for app in recent_applications_list %}
+        <div class="card p-6">
+            <div class="flex items-start gap-4">
+                <img src="{% if app.applicant_avatar %}{{ app.applicant_avatar }}{% else %}https://api.dicebear.com/7.x/avataaars/svg?seed={{ app.applicant_name }}{% endif %}" 
+                     alt="{{ app.applicant_name }}"
+                     class="h-12 w-12 rounded-full object-cover">
+                <div class="flex-1">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <h3 class="font-bold">{{ app.applicant_name }}</h3>
+                            <p class="text-sm text-muted-foreground">
+                                Applied for: <a href="{% url 'job_detail' app.job_id %}" class="text-primary hover:underline">{{ app.job_title }}</a>
+                            </p>
+                        </div>
+                        {% if app.status == 'pending' %}
+                        <span class="badge badge-outline">Pending</span>
+                        {% elif app.status == 'reviewed' %}
+                        <span class="badge" style="background-color: #3b82f6; color: white;">Reviewed</span>
+                        {% elif app.status == 'accepted' %}
+                        <span class="badge" style="background-color: #10b981; color: white;">Accepted</span>
+                        {% else %}
+                        <span class="badge" style="background-color: #ef4444; color: white;">Rejected</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center gap-3 text-sm text-muted-foreground">
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="calendar" class="h-3 w-3"></i>
+                            {{ app.created_at|date:"M d, Y H:i" }}
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="building" class="h-3 w-3"></i>
+                            {{ app.company_name }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-12 text-center">
+        <i data-lucide="file-text" class="h-16 w-16 text-muted-foreground mx-auto mb-4"></i>
+        <p class="text-muted-foreground">No applications found.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Experts Tab -->
+<div id="experts-tab" class="admin-tab-content hidden">
+    <div class="mb-6">
+        <h2 class="text-2xl font-serif font-bold mb-4">Expert Profiles</h2>
+    </div>
+    
+    {% if all_experts %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for expert in all_experts %}
+        <div class="card overflow-hidden">
+            <div class="h-32 bg-gradient-to-br from-primary/20 to-secondary/20"></div>
+            <div class="p-6 -mt-16">
+                <img src="{{ expert.avatar_url|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:expert.name }}" 
+                     alt="{{ expert.name }}"
+                     class="h-24 w-24 rounded-full border-4 border-white object-cover mx-auto mb-4">
+                <div class="text-center">
+                    <h3 class="font-bold text-lg mb-1">{{ expert.name }}</h3>
+                    <p class="text-sm text-primary mb-2">{{ expert.title }}</p>
+                    <p class="text-xs text-muted-foreground font-mono mb-3">{{ expert.oxid }}</p>
+                    <div class="flex flex-wrap gap-1 justify-center mb-4">
+                        {% for skill in expert.skills|slice:":3" %}
+                        <span class="badge badge-outline text-xs">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    <a href="{% url 'expert_profile' expert.oxid %}" class="btn btn-sm btn-outline w-full">
+                        View Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-12 text-center">
+        <i data-lucide="user" class="h-16 w-16 text-muted-foreground mx-auto mb-4"></i>
+        <p class="text-muted-foreground">No expert profiles found.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.admin-tab-content').forEach(tab => {
+            tab.classList.add('hidden');
+        });
+        
+        // Remove active state from all buttons
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+            btn.classList.remove('border-primary', 'text-primary');
+            btn.classList.add('border-transparent', 'text-muted-foreground');
+        });
+        
+        // Show selected tab
+        document.getElementById(tabName + '-tab').classList.remove('hidden');
+        
+        // Activate button
+        event.target.classList.remove('border-transparent', 'text-muted-foreground');
+        event.target.classList.add('border-primary', 'text-primary');
+    }
+    
+    lucide.createIcons();
+</script>
