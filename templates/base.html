@@ -93,11 +93,7 @@
                         <a href="{% url 'dashboard' %}" class="text-sm font-medium {% if request.path == '/dashboard/' %}text-primary{% else %}text-muted-foreground hover:text-primary{% endif %} transition-colors">
                             Dashboard
                         </a>
-                        {% if user.user_role == 'expert' %}
-                        <a href="{% url 'my_applications' %}" class="text-sm font-medium {% if 'my-applications' in request.path %}text-primary{% else %}text-muted-foreground hover:text-primary{% endif %} transition-colors">
-                            My Applications
-                        </a>
-                        {% elif user.user_role == 'company' %}
+                        {% if user.user_role == 'company' %}
                         <a href="{% url 'my_jobs' %}" class="text-sm font-medium {% if 'my-jobs' in request.path %}text-primary{% else %}text-muted-foreground hover:text-primary{% endif %} transition-colors">
                             My Jobs
                         </a>
@@ -120,10 +116,6 @@
                                     <a href="{% url 'cv_generator' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
                                         <i data-lucide="file-text" class="mr-2 h-4 w-4"></i>
                                         <span>My CV</span>
-                                    </a>
-                                    <a href="{% url 'my_applications' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
-                                        <i data-lucide="send" class="mr-2 h-4 w-4"></i>
-                                        <span>My Applications</span>
                                     </a>
                                     <a href="{% url 'expert_profile' user.oxid %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
                                         <i data-lucide="user" class="mr-2 h-4 w-4"></i>
@@ -184,10 +176,6 @@
                         <a href="{% url 'cv_generator' %}" class="block px-4 py-2 text-sm font-medium hover:bg-muted rounded-md transition-colors">
                             <i data-lucide="file-text" class="inline-block mr-2 h-4 w-4"></i>
                             My CV
-                        </a>
-                        <a href="{% url 'my_applications' %}" class="block px-4 py-2 text-sm font-medium hover:bg-muted rounded-md transition-colors">
-                            <i data-lucide="send" class="inline-block mr-2 h-4 w-4"></i>
-                            My Applications
                         </a>
                         <a href="{% url 'expert_profile' user.oxid %}" class="block px-4 py-2 text-sm font-medium hover:bg-muted rounded-md transition-colors">
                             <i data-lucide="user" class="inline-block mr-2 h-4 w-4"></i>
