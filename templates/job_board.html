@@ -120,7 +120,18 @@
                     </div>
                     {% endif %}
                     
-                    {% if user.is_authenticated and user.user_role == 'expert' %}
+                    {% if user.is_authenticated and user.email == job.posted_by.email %}
+                        <!-- Job Owner View -->
+                        <a href="{% url 'job_applicants' job.id %}" class="btn btn-primary w-full">
+                            <i data-lucide="users" class="mr-2 h-4 w-4"></i>
+                            View Applicants
+                            {% if job.real_applicants_count > 0 %}
+                            <span class="ml-1 px-2 py-0.5 bg-white text-primary rounded-full text-xs font-bold">
+                                {{ job.real_applicants_count }}
+                            </span>
+                            {% endif %}
+                        </a>
+                    {% elif user.is_authenticated and user.user_role == 'expert' %}
                         {% if job.id in applied_job_ids %}
                             <button class="btn btn-outline w-full" disabled>
                                 <i data-lucide="check-circle" class="mr-2 h-4 w-4"></i>
