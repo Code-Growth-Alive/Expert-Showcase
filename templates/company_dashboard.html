@@ -1,0 +1,210 @@
+<!-- Company Dashboard Partial - Included in dashboard.html -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+    <div>
+        <h1 class="text-3xl font-serif font-bold tracking-tight">Company Dashboard</h1>
+        <p class="text-muted-foreground mt-1">Manage your job postings and connect with experts.</p>
+    </div>
+    <div class="flex items-center gap-3">
+        <a href="{% url 'create_job' %}" class="btn btn-primary">
+            <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
+            Post New Job
+        </a>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+    <a href="{% url 'my_jobs' %}" class="card p-6 hover:shadow-lg transition-shadow cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Total Jobs</span>
+            <i data-lucide="briefcase" class="h-4 w-4 text-primary"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ total_jobs|default:0 }}</p>
+    </a>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Open Jobs</span>
+            <i data-lucide="circle" class="h-4 w-4 text-green-600"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ open_jobs|default:0 }}</p>
+    </div>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Total Applicants</span>
+            <i data-lucide="users" class="h-4 w-4 text-primary"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ total_applicants|default:0 }}</p>
+    </div>
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-muted-foreground">Pending Reviews</span>
+            <i data-lucide="clock" class="h-4 w-4 text-yellow-600"></i>
+        </div>
+        <p class="text-3xl font-bold">{{ pending_applications|default:0 }}</p>
+    </div>
+</div>
+
+<!-- Recent Job Postings -->
+<div class="mb-10">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-serif font-bold">Recent Job Postings</h2>
+        <a href="{% url 'my_jobs' %}" class="text-sm text-primary hover:underline">View All →</a>
+    </div>
+    
+    {% if recent_jobs %}
+    <div class="grid grid-cols-1 gap-4">
+        {% for job in recent_jobs %}
+        <div class="card p-6">
+            <div class="flex flex-col lg:flex-row gap-4 lg:items-center justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2">
+                        <h3 class="text-lg font-bold">{{ job.title }}</h3>
+                        {% if job.status == 'open' %}
+                        <span class="badge" style="background-color: #10b981; color: white;">
+                            <i data-lucide="circle" class="h-3 w-3 mr-1 fill-current"></i>
+                            Open
+                        </span>
+                        {% elif job.status == 'in_progress' %}
+                        <span class="badge" style="background-color: #f59e0b; color: white;">
+                            <i data-lucide="circle" class="h-3 w-3 mr-1 fill-current"></i>
+                            In Progress
+                        </span>
+                        {% else %}
+                        <span class="badge" style="background-color: #6b7280; color: white;">
+                            <i data-lucide="circle" class="h-3 w-3 mr-1 fill-current"></i>
+                            Closed
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-muted-foreground line-clamp-2 mb-3">
+                        {{ job.description }}
+                    </p>
+                    <div class="flex items-center gap-6 text-sm text-muted-foreground">
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="calendar" class="h-4 w-4"></i>
+                            Posted {{ job.created_at|date:"M d, Y" }}
+                        </span>
+                        {% if job.location %}
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="map-pin" class="h-4 w-4"></i>
+                            {{ job.location }}
+                        </span>
+                        {% endif %}
+                        <span class="flex items-center gap-1 font-medium" 
+                              {% if job.real_applicants_count > 0 %}style="color: #10b981;"{% endif %}>
+                            <i data-lucide="users" class="h-4 w-4"></i>
+                            {{ job.real_applicants_count|default:0 }} applicant{{ job.real_applicants_count|pluralize }}
+                        </span>
+                    </div>
+                </div>
+                <div class="flex lg:flex-col gap-2">
+                    <a href="{% url 'job_detail' job.id %}" class="btn btn-outline text-sm">
+                        <i data-lucide="eye" class="mr-2 h-4 w-4"></i>
+                        View
+                    </a>
+                    <a href="{% url 'job_applicants' job.id %}" class="btn btn-primary text-sm">
+                        <i data-lucide="users" class="mr-2 h-4 w-4"></i>
+                        Applicants
+                        {% if job.real_applicants_count > 0 %}
+                        <span class="ml-1 px-2 py-0.5 bg-white text-primary rounded-full text-xs font-bold">
+                            {{ job.real_applicants_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="card p-12 text-center">
+        <i data-lucide="briefcase" class="h-16 w-16 text-muted-foreground mx-auto mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">No Job Postings Yet</h3>
+        <p class="text-muted-foreground mb-6">
+            Start posting opportunities to connect with certified urban development experts.
+        </p>
+        <a href="{% url 'create_job' %}" class="btn btn-primary">
+            <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
+            Post Your First Job
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Applications -->
+{% if recent_applications %}
+<div>
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-serif font-bold">Recent Applications</h2>
+    </div>
+    
+    <div class="grid grid-cols-1 gap-4">
+        {% for app_data in recent_applications %}
+        <div class="card p-6">
+            <div class="flex items-start gap-4">
+                {% if app_data.expert %}
+                <img src="{{ app_data.expert.avatar_url|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:app_data.expert.name }}" 
+                     alt="{{ app_data.expert.name }}"
+                     class="h-12 w-12 rounded-full object-cover">
+                {% else %}
+                <div class="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                    <i data-lucide="user" class="h-6 w-6 text-muted-foreground"></i>
+                </div>
+                {% endif %}
+                
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <h3 class="font-bold mb-1">
+                                {% if app_data.expert %}
+                                    {{ app_data.expert.name }}
+                                {% else %}
+                                    {{ app_data.application.applicant.name }}
+                                {% endif %}
+                            </h3>
+                            <p class="text-sm text-muted-foreground">
+                                Applied for: <a href="{% url 'job_detail' app_data.application.job.id %}" class="text-primary hover:underline">{{ app_data.application.job.title }}</a>
+                            </p>
+                        </div>
+                        {% if app_data.application.status == 'pending' %}
+                        <span class="badge badge-outline">Pending</span>
+                        {% elif app_data.application.status == 'reviewed' %}
+                        <span class="badge" style="background-color: #3b82f6; color: white;">Reviewed</span>
+                        {% elif app_data.application.status == 'accepted' %}
+                        <span class="badge" style="background-color: #10b981; color: white;">Accepted</span>
+                        {% else %}
+                        <span class="badge" style="background-color: #ef4444; color: white;">Rejected</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if app_data.expert %}
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        {% for skill in app_data.expert.skills|slice:":4" %}
+                        <span class="badge badge-outline text-xs">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="flex items-center gap-3 text-sm text-muted-foreground">
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="calendar" class="h-3 w-3"></i>
+                            {{ app_data.application.created_at|date:"M d, Y" }}
+                        </span>
+                        {% if app_data.expert %}
+                        <a href="{% url 'expert_profile' app_data.expert.oxid %}" class="text-primary hover:underline">
+                            View Profile →
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<script>
+    lucide.createIcons();
+</script>

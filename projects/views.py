@@ -294,65 +294,119 @@ def dashboard(request):
     if not user:
         return redirect('login')
     
-    # Get or create Expert profile
     from users.models import User
     try:
         user_obj = User.objects.get(email=user.get('email'))
         
-        # Try to get Expert profile by user first, then by OXID
-        try:
-            expert = Expert.objects.get(user=user_obj)
-        except Expert.DoesNotExist:
-            # Try finding by OXID
+        # Check user role and route to appropriate dashboard
+        if user.get('user_role') == 'company':
+            # Company Dashboard Data
+            from jobs.models import JobPost, JobApplication
+            from django.db.models import Count, Q
+            
+            # Get company's jobs with applicant counts
+            jobs = JobPost.objects.filter(posted_by=user_obj).annotate(
+                real_applicants_count=Count('applications')
+            ).order_by('-created_at')
+            
+            # Stats
+            total_jobs = jobs.count()
+            open_jobs = jobs.filter(status='open').count()
+            total_applicants = JobApplication.objects.filter(job__posted_by=user_obj).count()
+            pending_applications = JobApplication.objects.filter(
+                job__posted_by=user_obj, 
+                status='pending'
+            ).count()
+            
+            # Recent jobs (top 5)
+            recent_jobs = jobs[:5]
+            
+            # Recent applications (top 10)
+            applications = JobApplication.objects.filter(
+                job__posted_by=user_obj
+            ).select_related('applicant', 'job').order_by('-created_at')[:10]
+            
+            # Get expert profiles for applicants
+            recent_applications = []
+            for app in applications:
+                try:
+                    expert = Expert.objects.get(user=app.applicant)
+                    recent_applications.append({
+                        'application': app,
+                        'expert': expert,
+                    })
+                except Expert.DoesNotExist:
+                    recent_applications.append({
+                        'application': app,
+                        'expert': None,
+                    })
+            
+            return render(request, 'dashboard.html', {
+                'total_jobs': total_jobs,
+                'open_jobs': open_jobs,
+                'total_applicants': total_applicants,
+                'pending_applications': pending_applications,
+                'recent_jobs': recent_jobs,
+                'recent_applications': recent_applications,
+            })
+        
+        else:
+            # Expert Dashboard Data
+            # Get or create Expert profile
             try:
-                expert = Expert.objects.get(oxid=user.get('oxid'))
-                # Associate with user if found
-                if not expert.user:
-                    expert.user = user_obj
-                    expert.save()
+                expert = Expert.objects.get(user=user_obj)
             except Expert.DoesNotExist:
-                # Create new Expert profile
-                expert = Expert.objects.create(
-                    user=user_obj,
-                    oxid=user.get('oxid'),
-                    name=user.get('name'),
-                    title=user.get('title', 'Professional'),
-                    email=user.get('email'),
-                    bio=user.get('bio', ''),
-                    location=user.get('location', ''),
-                    skills=user.get('skills', []),
-                    certification_status='certified'
-                )
+                # Try finding by OXID
+                try:
+                    expert = Expert.objects.get(oxid=user.get('oxid'))
+                    # Associate with user if found
+                    if not expert.user:
+                        expert.user = user_obj
+                        expert.save()
+                except Expert.DoesNotExist:
+                    # Create new Expert profile
+                    expert = Expert.objects.create(
+                        user=user_obj,
+                        oxid=user.get('oxid'),
+                        name=user.get('name'),
+                        title=user.get('title', 'Professional'),
+                        email=user.get('email'),
+                        bio=user.get('bio', ''),
+                        location=user.get('location', ''),
+                        skills=user.get('skills', []),
+                        certification_status='certified'
+                    )
+            
+            # Get user's projects from database
+            projects = expert.projects.all()
+            
+            # Get CV components
+            education = expert.education.all()
+            experiences = expert.experiences.all()
+            certifications = expert.certifications.all()
+            languages = expert.languages.all()
+            publications = expert.publications.all()
+            awards = expert.awards.all()
+            
+            # Get applications count
+            from jobs.models import JobApplication
+            applications_count = JobApplication.objects.filter(applicant=user_obj).count()
+            
+            return render(request, 'dashboard.html', {
+                'projects': projects,
+                'education': education,
+                'experiences': experiences,
+                'certifications': certifications,
+                'languages': languages,
+                'publications': publications,
+                'awards': awards,
+                'profile_views': expert.profile_views,
+                'applications_count': applications_count,
+            })
+            
     except User.DoesNotExist:
         messages.error(request, 'User account not found')
         return redirect('login')
-    
-    # Get user's projects from database
-    projects = expert.projects.all()
-    
-    # Get CV components
-    education = expert.education.all()
-    experiences = expert.experiences.all()
-    certifications = expert.certifications.all()
-    languages = expert.languages.all()
-    publications = expert.publications.all()
-    awards = expert.awards.all()
-    
-    # Get applications count
-    from jobs.models import JobApplication
-    applications_count = JobApplication.objects.filter(applicant=user_obj).count()
-    
-    return render(request, 'dashboard.html', {
-        'projects': projects,
-        'education': education,
-        'experiences': experiences,
-        'certifications': certifications,
-        'languages': languages,
-        'publications': publications,
-        'awards': awards,
-        'profile_views': expert.profile_views,
-        'applications_count': applications_count,
-    })
 
 
 def expert_profile(request, oxid):

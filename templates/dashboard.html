@@ -8,28 +8,7 @@
     {% if user.user_role == 'expert' %}
         {% include 'expert_dashboard.html' %}
     {% elif user.user_role == 'company' %}
-        <div>
-            <h1 class="text-3xl font-serif font-bold mb-6">Company Dashboard</h1>
-            <div class="card p-12 text-center">
-                <i data-lucide="building" class="h-12 w-12 text-primary mx-auto mb-4"></i>
-                <h2 class="text-xl font-bold mb-2">Welcome, {{ user.name }}</h2>
-                <p class="text-muted-foreground mb-6">Company dashboard features coming soon.</p>
-                <div class="flex gap-3 justify-center">
-                    <a href="{% url 'my_jobs' %}" class="btn btn-primary">
-                        <i data-lucide="briefcase" class="mr-2 h-4 w-4"></i>
-                        My Jobs
-                    </a>
-                    <a href="{% url 'create_job' %}" class="btn btn-outline">
-                        <i data-lucide="plus" class="mr-2 h-4 w-4"></i>
-                        Post Opportunities
-                    </a>
-                    <a href="{% url 'home' %}" class="btn btn-outline">
-                        <i data-lucide="search" class="mr-2 h-4 w-4"></i>
-                        Find Experts
-                    </a>
-                </div>
-            </div>
-        </div>
+        {% include 'company_dashboard.html' %}
     {% elif user.user_role == 'donor' %}
         <div>
             <h1 class="text-3xl font-serif font-bold mb-6">Donor Dashboard</h1>
