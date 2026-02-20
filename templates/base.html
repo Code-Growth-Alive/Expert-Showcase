@@ -93,6 +93,15 @@
                         <a href="{% url 'dashboard' %}" class="text-sm font-medium {% if request.path == '/dashboard/' %}text-primary{% else %}text-muted-foreground hover:text-primary{% endif %} transition-colors">
                             Dashboard
                         </a>
+                        {% if user.user_role == 'expert' %}
+                        <a href="{% url 'my_applications' %}" class="text-sm font-medium {% if 'my-applications' in request.path %}text-primary{% else %}text-muted-foreground hover:text-primary{% endif %} transition-colors">
+                            My Applications
+                        </a>
+                        {% elif user.user_role == 'company' %}
+                        <a href="{% url 'my_jobs' %}" class="text-sm font-medium {% if 'my-jobs' in request.path %}text-primary{% else %}text-muted-foreground hover:text-primary{% endif %} transition-colors">
+                            My Jobs
+                        </a>
+                        {% endif %}
                         <div class="relative group">
                             <button class="relative h-9 w-9 rounded-full border border-border overflow-hidden hover:ring-2 ring-primary/20 transition">
                                 <img src="{{ user.avatar|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:user.name }}" alt="{{ user.name }}" class="h-full w-full object-cover">
@@ -107,18 +116,25 @@
                                         <i data-lucide="layout-dashboard" class="mr-2 h-4 w-4"></i>
                                         <span>Dashboard</span>
                                     </a>
+                                    {% if user.user_role == 'expert' %}
                                     <a href="{% url 'cv_generator' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
                                         <i data-lucide="file-text" class="mr-2 h-4 w-4"></i>
                                         <span>My CV</span>
                                     </a>
-                                    <a href="{% url 'my_jobs' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
-                                        <i data-lucide="briefcase" class="mr-2 h-4 w-4"></i>
-                                        <span>My Projects</span>
+                                    <a href="{% url 'my_applications' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
+                                        <i data-lucide="send" class="mr-2 h-4 w-4"></i>
+                                        <span>My Applications</span>
                                     </a>
                                     <a href="{% url 'expert_profile' user.oxid %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
                                         <i data-lucide="user" class="mr-2 h-4 w-4"></i>
                                         <span>Public Profile</span>
                                     </a>
+                                    {% elif user.user_role == 'company' %}
+                                    <a href="{% url 'my_jobs' %}" class="flex items-center px-4 py-2 text-sm hover:bg-muted transition-colors">
+                                        <i data-lucide="briefcase" class="mr-2 h-4 w-4"></i>
+                                        <span>My Jobs</span>
+                                    </a>
+                                    {% endif %}
                                     <div class="border-t border-border my-1"></div>
                                     <a href="{% url 'logout' %}" class="flex items-center px-4 py-2 text-sm text-destructive hover:bg-muted transition-colors">
                                         <i data-lucide="log-out" class="mr-2 h-4 w-4"></i>
