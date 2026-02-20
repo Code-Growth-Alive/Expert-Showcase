@@ -128,6 +128,56 @@ def my_jobs(request):
         return redirect('login')
 
 
+def job_applicants(request, job_id):
+    """
+    View applicants for a specific job (job owner only).
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please login to view applicants.')
+        return redirect('login')
+    
+    try:
+        from users.models import User
+        from experts.models import Expert
+        
+        user_obj = User.objects.get(email=user.get('email'))
+        job = get_object_or_404(JobPost, id=job_id, posted_by=user_obj)
+        
+        # Get all applications for this job with related data
+        applications = JobApplication.objects.filter(
+            job=job
+        ).select_related('applicant').order_by('-created_at')
+        
+        # Get expert profiles for applicants
+        applicants_data = []
+        for app in applications:
+            try:
+                expert = Expert.objects.get(user=app.applicant)
+                applicants_data.append({
+                    'application': app,
+                    'expert': expert,
+                })
+            except Expert.DoesNotExist:
+                applicants_data.append({
+                    'application': app,
+                    'expert': None,
+                })
+        
+        return render(request, 'job_applicants.html', {
+            'job': job,
+            'applicants_data': applicants_data,
+            'total_applicants': applications.count(),
+        })
+        
+    except User.DoesNotExist:
+        messages.error(request, 'User not found.')
+        return redirect('login')
+    except JobPost.DoesNotExist:
+        messages.error(request, 'Job not found or you do not have permission to view applicants.')
+        return redirect('my_jobs')
+
+
 @require_http_methods(["POST"])
 def update_job_status(request, job_id):
     """
