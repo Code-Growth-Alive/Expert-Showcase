@@ -1,5 +1,14 @@
 from django.contrib import admin
-from .models import JobPost, JobApplication, CompanyWork
+from .models import JobPost, JobApplication, CompanyWork, JobType
+
+
+@admin.register(JobType)
+class JobTypeAdmin(admin.ModelAdmin):
+    list_display = ['name', 'is_active', 'created_at', 'updated_at']
+    list_filter = ['is_active', 'created_at']
+    search_fields = ['name', 'description']
+    ordering = ['name']
+    list_editable = ['is_active']
 
 
 @admin.register(JobPost)
