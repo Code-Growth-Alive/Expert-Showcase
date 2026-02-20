@@ -1,97 +1,117 @@
-# ===================================
-# MVP REQUIREMENTS - Minimal Setup
-# ===================================
-
-# Core Django
-Django==5.1.5
-djangorestframework==3.15.2
-django-cors-headers==4.7.0
-
-# Authentication
-djangorestframework-simplejwt==5.4.1
-
-# Configuration
+aiohappyeyeballs==2.6.1
+aiohttp==3.13.3
+aiosignal==1.4.0
+amqp==5.3.1
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anyio==4.12.1
+asgiref==3.11.1
+attrs==25.4.0
+billiard==4.2.4
+black==26.1.0
+brotli==1.2.0
+celery==5.6.2
+certifi==2026.1.4
+cffi==2.0.0
+channels==4.3.2
+channels_redis==4.3.0
+charset-normalizer==3.4.4
+click==8.3.1
+click-didyoumean==0.3.1
+click-plugins==1.1.1.2
+click-repl==0.3.0
+contourpy==1.3.3
+cron_descriptor==2.0.6
+cryptography==46.0.4
+cssselect2==0.8.0
+cycler==0.12.1
+Django==5.2.11
+django-allauth==65.14.0
+django-celery-beat==2.8.1
+django-cors-headers==4.9.0
+django-debug-toolbar==6.2.0
+django-encrypted-model-fields==0.6.5
+django-filter==25.2
+django-phonenumber-field==8.4.0
+django-ratelimit==4.1.0
+django-simple-history==3.11.0
+django-storages==1.14.6
+django-timezone-field==7.2.1
+django-weasyprint==2.4.0
+djangorestframework==3.16.1
+djangorestframework_simplejwt==5.5.1
+drf-spectacular==0.29.0
+factory_boy==3.3.3
+Faker==40.1.2
+fastapi==0.128.1
+flake8==7.3.0
+fonttools==4.61.1
+frozenlist==1.8.0
+greenlet==3.3.1
+gunicorn==25.0.1
+h11==0.16.0
+idna==3.11
+inflection==0.5.1
+iniconfig==2.3.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+kiwisolver==1.4.9
+kombu==5.6.2
+matplotlib==3.10.8
+mccabe==0.7.0
+msgpack==1.1.2
+multidict==6.7.1
+mypy_extensions==1.1.0
+numpy==2.4.2
+packaging==26.0
+pandas==3.0.0
+pathspec==1.0.4
+phonenumbers==9.0.23
+pillow==12.1.0
+platformdirs==4.5.1
+pluggy==1.6.0
+prompt_toolkit==3.0.52
+propcache==0.4.1
+pycodestyle==2.14.0
+pycparser==3.0
+pydantic==2.12.5
+pydantic_core==2.41.5
+pydyf==0.12.1
+pyflakes==3.4.0
+Pygments==2.19.2
+PyJWT==2.11.0
+pyparsing==3.3.2
+pyphen==0.17.2
+pytest==9.0.2
+pytest-django==4.11.1
+python-crontab==3.3.0
+python-dateutil==2.9.0.post0
 python-decouple==3.8
-
-# File Upload
-Pillow==11.1.0
-
-# API Documentation
-drf-spectacular==0.28.0
-
-# Development
-django-debug-toolbar==4.4.0
-
-# Testing
-pytest==8.3.5
-pytest-django==4.9.0
-
-
-# ===================================
-# FUTURE FEATURES (Commented Out)
-# Uncomment when needed for scaling
-# ===================================
-
-# # Advanced Authentication
-# django-allauth
-
-# # Database & Filtering
-# django-filter
-# sqlalchemy
-
-# # Geolocation
-# django-phonenumber-field
-# phonenumbers
-
-# # Real-time & Background Tasks
-# channels
-# channels-redis
-# celery
-# django-celery-beat
-# redis
-
-# # History Tracking
-# django-simple-history
-
-# # Cloud Storage
-# django-storages
-
-# # Monitoring & Logging
-# sentry-sdk
-
-# # Security (Advanced)
-# django-ratelimit
-# django-encrypted-model-fields
-
-# Testing
-pytest
-pytest-django
-factory-boy
-
-# Utils
-python-decouple
-gunicorn
-whitenoise
-
-# Data Analysis & Pricing Model
-pandas
-numpy
-matplotlib
-seaborn
-
-#PDF Generation
-WeasyPrint
-django-weasyprint
-
-# API Server
-fastapi
-uvicorn
-pydantic
-
-# HTTP Client
-requests
-aiohttp
-
-# Development Tools
-black
-flake8
+pytokens==0.4.1
+PyYAML==6.0.3
+redis==7.1.0
+referencing==0.37.0
+requests==2.32.5
+rpds-py==0.30.0
+seaborn==0.13.2
+sentry-sdk==2.52.0
+six==1.17.0
+SQLAlchemy==2.0.46
+sqlparse==0.5.5
+starlette==0.50.0
+tinycss2==1.5.1
+tinyhtml5==2.0.0
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+tzdata==2025.3
+tzlocal==5.3.1
+uritemplate==4.2.0
+urllib3==2.6.3
+uvicorn==0.40.0
+vine==5.1.0
+wcwidth==0.5.3
+weasyprint==68.0
+webencodings==0.5.1
+whitenoise==6.11.0
+yarl==1.22.0
+zopfli==0.4.0
