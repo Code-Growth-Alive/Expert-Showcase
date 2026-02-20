@@ -240,6 +240,19 @@
     <script>
         lucide.createIcons();
         
+        // Auto-close notifications
+        document.addEventListener('DOMContentLoaded', () => {
+            const notifications = document.querySelectorAll('.notification-message[data-auto-close]');
+            notifications.forEach(notification => {
+                const delay = parseInt(notification.getAttribute('data-auto-close')) || 3000;
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, delay);
+            });
+        });
+        
         // Mobile menu toggle
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const mobileMenu = document.getElementById('mobileMenu');
