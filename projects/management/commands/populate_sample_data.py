@@ -105,8 +105,8 @@ class Command(BaseCommand):
                     company=f'Previous Company {idx + 1}',
                     location=expert.location,
                     start_date='2015-01-01',
-                    end_date=None,
-                    current=True,
+                    end_date='',
+                    is_current=True,
                     description=f'Leading urban development projects and initiatives.',
                 )
                 
@@ -116,8 +116,7 @@ class Command(BaseCommand):
                     institution=f'University of {expert.location.split(",")[0]}',
                     degree='Master of Urban Planning',
                     field_of_study='Urban Planning and Development',
-                    start_date='2010-09-01',
-                    end_date='2014-06-01',
+                    year='2014',
                 )
                 
                 # Add language
@@ -247,7 +246,7 @@ class Command(BaseCommand):
                 title=data['title'],
                 posted_by=company,
                 defaults={
-                    'company_name': company.name,
+                    'company_name': f'{company.first_name} {company.last_name}',
                     'description': data['description'],
                     'job_type': job_type,
                     'required_skills': data['skills'],
