@@ -9,7 +9,7 @@ class RegisterSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=200, required=False, default='Professional')
     password = serializers.CharField(write_only=True, required=False)
     user_role = serializers.ChoiceField(
-        choices=['expert', 'company'],
+        choices=['expert', 'company', 'admin'],
         default='expert'
     )
 
