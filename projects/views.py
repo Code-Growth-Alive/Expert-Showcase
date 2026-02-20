@@ -100,41 +100,6 @@ SAMPLE_PROJECTS = {
     ],
 }
 
-SAMPLE_JOBS = [
-    {
-        'id': 'job-1',
-        'title': 'Urban Settlement Upgrading Project Lead',
-        'description': 'Leading comprehensive settlement upgrading program with community engagement. Seeking experienced urban planner with GIS expertise.',
-        'jobType': 'opportunity',
-        'requiredSkills': ['Urban Planning', 'GIS Mapping', 'Community Engagement', 'Project Management'],
-        'location': 'Nairobi, Kenya',
-        'budgetMin': '$15,000',
-        'budgetMax': '$25,000',
-        'duration': '6-8 months',
-        'successProbability': 'high',
-        'validationStatus': 'validated',
-        'postedBy': 'City Planning Authority',
-        'postedAt': datetime(2025, 12, 20),
-        'applicants': 3,
-    },
-    {
-        'id': 'job-2',
-        'title': 'Sustainable Housing Design Consultant',
-        'description': 'Design sustainable, affordable housing units using eco-friendly materials and innovative construction techniques.',
-        'jobType': 'consulting',
-        'requiredSkills': ['Architectural Design', 'Sustainability', 'BIM', 'Building Code Compliance'],
-        'location': 'Lagos, Nigeria',
-        'budgetMin': '$8,000',
-        'budgetMax': '$15,000',
-        'duration': '3-4 months',
-        'successProbability': 'medium',
-        'validationStatus': 'validated',
-        'postedBy': 'Housing Development NGO',
-        'postedAt': datetime(2025, 12, 18),
-        'applicants': 5,
-    },
-]
-
 
 def home(request):
     """Home page with experts listing"""
@@ -673,7 +638,7 @@ def download_cv_pdf(request):
 
 def job_board(request):
     """Job board page"""
-    from jobs.models import JobPost, JobApplication
+    from jobs.models import JobPost, JobApplication, JobType
     from django.db.models import Count
     
     # Get current user
@@ -688,7 +653,10 @@ def job_board(request):
     # Get jobs from database, annotate with real applicant count
     jobs = JobPost.objects.filter(status='open').annotate(
         real_applicants_count=Count('applications')
-    ).order_by('-created_at')
+    ).select_related('job_type').order_by('-created_at')
+    
+    # Get active job types for filtering
+    job_types = JobType.objects.filter(is_active=True).order_by('name')
     
     # Check which jobs the user has applied to
     applied_job_ids = []
@@ -698,11 +666,9 @@ def job_board(request):
             .values_list('job_id', flat=True)
         )
     
-    if not jobs.exists():
-        jobs = SAMPLE_JOBS
-    
     return render(request, 'job_board.html', {
         'jobs': jobs,
+        'job_types': job_types,
         'applied_job_ids': applied_job_ids,
     })
 

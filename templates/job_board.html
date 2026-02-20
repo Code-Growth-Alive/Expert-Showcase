@@ -18,19 +18,15 @@
     </div>
 
     <!-- Tabs for filtering -->
-    <div class="flex gap-2 mb-8 border-b border-border">
-        <button class="tab-btn px-4 py-2 font-medium text-sm border-b-2 border-primary text-primary" onclick="filterJobs('all')">
+    <div class="flex gap-2 mb-8 border-b border-border overflow-x-auto">
+        <button class="tab-btn px-4 py-2 font-medium text-sm border-b-2 border-primary text-primary whitespace-nowrap" onclick="filterJobs('all')">
             All Opportunities
         </button>
-        <button class="tab-btn px-4 py-2 font-medium text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground" onclick="filterJobs('opportunity')">
-            Direct Hire
+        {% for type in job_types %}
+        <button class="tab-btn px-4 py-2 font-medium text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground whitespace-nowrap" onclick="filterJobs('{{ type.name }}')">
+            {{ type.name }}
         </button>
-        <button class="tab-btn px-4 py-2 font-medium text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground" onclick="filterJobs('proposal')">
-            RFPs
-        </button>
-        <button class="tab-btn px-4 py-2 font-medium text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground" onclick="filterJobs('consulting')">
-            Consulting
-        </button>
+        {% endfor %}
     </div>
 
     <!-- Jobs Grid -->
