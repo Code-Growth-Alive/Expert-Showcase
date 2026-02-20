@@ -195,7 +195,7 @@ def login_view(request):
 
 
 def register_view(request):
-    """Registration page"""
+    """Registration page for all user roles"""
     if request.method == 'POST':
         name = request.POST.get('name')
         email = request.POST.get('email')
@@ -207,14 +207,14 @@ def register_view(request):
             messages.error(request, 'Email already registered. Please login instead.')
             return redirect('login')
         
-        # Create User and Expert profile in database
+        # Create User account
         try:
-            # Create User
             # Split name into first and last name
             name_parts = name.split(' ', 1)
             first_name = name_parts[0]
             last_name = name_parts[1] if len(name_parts) > 1 else ''
             
+            # Create User object
             user_obj = User.objects.create(
                 username=email,  # Use email as username
                 email=email,
@@ -225,43 +225,70 @@ def register_view(request):
             user_obj.set_password('defaultpass123')  # Set a default password
             user_obj.save()
             
-            # Generate unique OXID
-            oxid = f'OX-{100000 + user_obj.id}'
+            # Create role-specific profile and session data
+            if user_role == 'expert':
+                # Create Expert profile for expert users
+                expert = Expert.objects.create(
+                    user=user_obj,
+                    name=name,
+                    email=email,
+                    title=title,
+                    bio='',
+                    avatar_url=f'https://api.dicebear.com/7.x/avataaars/svg?seed={name}',
+                    skills=[],
+                    location='',
+                    certification_status='certified'  # Auto-certify for demo
+                )
+                
+                # Store expert session data
+                new_user = {
+                    'id': user_obj.id,
+                    'oxid': expert.oxid,
+                    'name': expert.name,
+                    'email': expert.email,
+                    'title': expert.title,
+                    'bio': expert.bio,
+                    'avatar': expert.avatar_url,
+                    'skills': expert.skills,
+                    'location': expert.location,
+                    'projects_count': 0,
+                    'created_at': expert.created_at.isoformat(),
+                    'user_role': user_role,
+                    'certification_status': expert.certification_status,
+                }
+                messages.success(request, f'Account created! Your OXID is {expert.oxid}')
             
-            # Create Expert profile
-            expert = Expert.objects.create(
-                user=user_obj,
-                oxid=oxid,
-                name=name,
-                email=email,
-                title=title,
-                bio='',
-                avatar_url=f'https://api.dicebear.com/7.x/avataaars/svg?seed={name}',
-                skills=[],
-                location='',
-                certification_status='certified'  # Auto-certify for demo
-            )
+            elif user_role == 'company':
+                # Store company session data (no Expert profile needed)
+                new_user = {
+                    'id': user_obj.id,
+                    'name': name,
+                    'email': email,
+                    'user_role': 'company',
+                    'created_at': user_obj.date_joined.isoformat(),
+                }
+                messages.success(request, f'Company account created for {name}!')
             
-            # Store user info in session
-            new_user = {
-                'id': user_obj.id,
-                'oxid': expert.oxid,
-                'name': expert.name,
-                'email': expert.email,
-                'title': expert.title,
-                'bio': expert.bio,
-                'avatar': expert.avatar_url,
-                'skills': expert.skills,
-                'location': expert.location,
-                'projects_count': 0,
-                'created_at': expert.created_at.isoformat(),
-                'user_role': user_role,
-                'certification_status': expert.certification_status,
-            }
+            elif user_role == 'admin':
+                # Store admin session data (no Expert profile needed)
+                new_user = {
+                    'id': user_obj.id,
+                    'name': name,
+                    'email': email,
+                    'user_role': 'admin',
+                    'created_at': user_obj.date_joined.isoformat(),
+                }
+                messages.success(request, f'Admin account created for {name}!')
             
+            else:
+                messages.error(request, 'Invalid user role selected')
+                user_obj.delete()
+                return redirect('register')
+            
+            # Store session data and redirect to dashboard
             request.session['user'] = new_user
-            messages.success(request, f'Account created! Your OXID is {expert.oxid}')
             return redirect('dashboard')
+            
         except Exception as e:
             messages.error(request, f'Error creating account: {str(e)}')
             return redirect('register')
