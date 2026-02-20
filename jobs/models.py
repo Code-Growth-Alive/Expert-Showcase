@@ -63,6 +63,11 @@ class JobPost(models.Model):
     
     def __str__(self):
         return self.title
+    
+    def update_applicants_count(self):
+        """Update the applicants_count field based on actual applications"""
+        self.applicants_count = self.applications.count()
+        self.save(update_fields=['applicants_count'])
 
 
 class JobApplication(models.Model):

@@ -224,8 +224,7 @@ def apply_job(request, job_id):
         )
         
         # Update applicants count on the job
-        job.applicants_count = job.applications.count()
-        job.save()
+        job.update_applicants_count()
         
         messages.success(request, f'Application submitted successfully for "{job.title}"!')
         return redirect('job_board')
@@ -236,4 +235,36 @@ def apply_job(request, job_id):
     except Exception as e:
         messages.error(request, f'Error submitting application: {str(e)}')
         return redirect('job_board')
+
+
+def my_applications(request):
+    """
+    View expert's job applications (experts only).
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please login to view your applications.')
+        return redirect('login')
+    
+    # Check if user is an expert
+    if user.get('user_role') != 'expert':
+        messages.error(request, 'Only experts can view applications.')
+        return redirect('job_board')
+    
+    try:
+        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        
+        # Get all applications by this user
+        applications = JobApplication.objects.filter(
+            applicant=user_obj
+        ).select_related('job', 'job__posted_by').order_by('-created_at')
+        
+        return render(request, 'my_applications.html', {
+            'applications': applications,
+        })
+        
+    except User.DoesNotExist:
+        messages.error(request, 'User not found.')
+        return redirect('login')
 
