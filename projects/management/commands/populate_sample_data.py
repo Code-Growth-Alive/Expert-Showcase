@@ -72,16 +72,28 @@ class Command(BaseCommand):
             ['Transportation Planning', 'Traffic Engineering', 'Public Transit Design', 'Smart Mobility'],
         ]
         
+        titles = [
+            'Senior Urban Planner',
+            'Infrastructure Specialist',
+            'GIS Analyst',
+            'Sustainable Design Architect',
+            'Transportation Engineer',
+        ]
+        
         for idx, user in enumerate(expert_users):
             expert, created = Expert.objects.get_or_create(
                 user=user,
                 defaults={
+                    'name': f'{user.first_name} {user.last_name}',
+                    'title': titles[idx % len(titles)],
+                    'email': user.email,
                     'bio': f'Experienced professional with {10 + idx} years in urban development and planning.',
                     'skills': skills_sets[idx % len(skills_sets)],
                     'certification_status': 'certified',
-                    'years_of_experience': 10 + idx,
                     'location': ['Nairobi, Kenya', 'Lagos, Nigeria', 'Kigali, Rwanda', 'Accra, Ghana', 'Cairo, Egypt'][idx % 5],
                     'availability_status': 'available',
+                    'hourly_rate': 50 + (idx * 10),
+                    'daily_rate': 400 + (idx * 100),
                 }
             )
             
@@ -89,7 +101,7 @@ class Command(BaseCommand):
                 # Add experience
                 Experience.objects.create(
                     expert=expert,
-                    title=user.title,
+                    title=titles[idx % len(titles)],
                     company=f'Previous Company {idx + 1}',
                     location=expert.location,
                     start_date='2015-01-01',
@@ -115,9 +127,9 @@ class Command(BaseCommand):
                     proficiency='native',
                 )
                 
-                self.stdout.write(f'  ✓ Created expert: {user.name}')
+                self.stdout.write(f'  ✓ Created expert: {user.first_name} {user.last_name}')
             else:
-                self.stdout.write(f'  - Expert exists: {user.name}')
+                self.stdout.write(f'  - Expert exists: {user.first_name} {user.last_name}')
             
             experts_list.append(expert)
         
