@@ -38,14 +38,15 @@
 
                 <!-- Job Type -->
                 <div>
-                    <label for="job_type" class="block text-sm font-medium mb-2">Job Type *</label>
+                    <label for="job_type" class="block text-sm font-medium mb-2">Opportunity Type *</label>
                     <select id="job_type" 
                             name="job_type" 
                             required
                             class="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
-                        <option value="consulting" {% if job.job_type == 'consulting' %}selected{% endif %}>Consulting</option>
-                        <option value="opportunity" {% if job.job_type == 'opportunity' %}selected{% endif %}>Opportunity</option>
-                        <option value="proposal" {% if job.job_type == 'proposal' %}selected{% endif %}>Request for Proposal (RFP)</option>
+                        <option value="">Select opportunity type...</option>
+                        {% for type in job_types %}
+                        <option value="{{ type.id }}" {% if job.job_type.id == type.id %}selected{% endif %}>{{ type.name }}</option>
+                        {% endfor %}
                     </select>
                 </div>
 
