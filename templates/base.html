@@ -214,8 +214,11 @@
         {% if messages %}
             <div class="container mx-auto px-4 md:px-6 py-4">
                 {% for message in messages %}
-                    <div class="p-4 mb-4 rounded-lg {% if message.tags == 'error' %}bg-destructive/10 text-destructive{% elif message.tags == 'success' %}bg-green-50 text-green-800{% else %}bg-blue-50 text-blue-800{% endif %}">
-                        {{ message }}
+                    <div class="notification-message p-4 mb-4 rounded-lg flex items-center justify-between {% if message.tags == 'error' %}bg-destructive/10 text-destructive{% elif message.tags == 'success' %}bg-green-50 text-green-800{% else %}bg-blue-50 text-blue-800{% endif %}" data-auto-close="3000">
+                        <span>{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" class="ml-4 opacity-70 hover:opacity-100">
+                            <i data-lucide="x" class="h-4 w-4"></i>
+                        </button>
                     </div>
                 {% endfor %}
             </div>
