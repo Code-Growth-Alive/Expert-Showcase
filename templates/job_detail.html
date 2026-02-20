@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - Urban Track AI{% endblock %}
+
+{% block content %}
+<div class="container px-4 md:px-6 py-10">
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a href="{% url 'job_board' %}" class="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors">
+            <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
+            Back to Opportunities
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Job Header -->
+            <div class="card p-8">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            {% if job.job_type == 'opportunity' %}
+                            <span class="badge badge-primary">Opportunity</span>
+                            {% elif job.job_type == 'proposal' %}
+                            <span class="badge badge-accent">RFP</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Consulting</span>
+                            {% endif %}
+                            
+                            {% if job.status == 'open' %}
+                            <span class="badge" style="background-color: #10b981; color: white;">
+                                <i data-lucide="circle" class="h-3 w-3 mr-1 fill-current"></i>
+                                Open
+                            </span>
+                            {% elif job.status == 'in_progress' %}
+                            <span class="badge" style="background-color: #f59e0b; color: white;">
+                                <i data-lucide="circle" class="h-3 w-3 mr-1 fill-current"></i>
+                                In Progress
+                            </span>
+                            {% else %}
+                            <span class="badge" style="background-color: #6b7280; color: white;">
+                                <i data-lucide="circle" class="h-3 w-3 mr-1 fill-current"></i>
+                                Closed
+                            </span>
+                            {% endif %}
+                        </div>
+                        <h1 class="text-3xl font-serif font-bold mb-2">{{ job.title }}</h1>
+                        <p class="text-muted-foreground">Posted by {{ job.company_name }}</p>
+                    </div>
+                    
+                    {% if is_owner %}
+                    <div class="flex gap-2">
+                        <a href="{% url 'update_job' job.id %}" class="btn btn-outline">
+                            <i data-lucide="edit-2" class="mr-2 h-4 w-4"></i>
+                            Edit
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="flex flex-wrap gap-6 text-sm text-muted-foreground mb-6">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="calendar" class="h-4 w-4"></i>
+                        Posted {{ job.created_at|date:"M d, Y" }}
+                    </span>
+                    {% if job.location %}
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="map-pin" class="h-4 w-4"></i>
+                        {{ job.location }}
+                    </span>
+                    {% endif %}
+                    {% if job.duration %}
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="clock" class="h-4 w-4"></i>
+                        {{ job.duration }}
+                    </span>
+                    {% endif %}
+                    {% if job.budget_min %}
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="dollar-sign" class="h-4 w-4"></i>
+                        {{ job.budget_min }} - {{ job.budget_max }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="border-t pt-6">
+                    <h2 class="text-lg font-bold mb-3">Description</h2>
+                    <div class="text-muted-foreground whitespace-pre-line">{{ job.description }}</div>
+                </div>
+            </div>
+
+            <!-- Required Skills -->
+            {% if job.required_skills %}
+            <div class="card p-6">
+                <h2 class="text-lg font-bold mb-4">Required Skills</h2>
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in job.required_skills %}
+                    <span class="badge badge-secondary">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Suggested Experts -->
+            {% if suggested_experts and is_owner %}
+            <div class="card p-6">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <i data-lucide="sparkles" class="h-5 w-5 text-primary"></i>
+                    Suggested Experts ({{ suggested_experts|length }})
+                </h2>
+                <p class="text-sm text-muted-foreground mb-4">
+                    Experts matched based on required skills and experience.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for expert_data in suggested_experts|slice:":6" %}
+                    <div class="border rounded-lg p-4 hover:border-primary transition-colors">
+                        <div class="flex items-start gap-3 mb-3">
+                            <img src="{{ expert_data.expert.avatar_url|default:'https://api.dicebear.com/7.x/avataaars/svg?seed='|add:expert_data.expert.name }}" 
+                                 alt="{{ expert_data.expert.name }}"
+                                 class="h-12 w-12 rounded-full object-cover">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="font-bold truncate">{{ expert_data.expert.name }}</h3>
+                                    <span class="text-xs font-bold text-primary">{{ expert_data.match_score }}%</span>
+                                </div>
+                                <p class="text-sm text-muted-foreground truncate">{{ expert_data.expert.title }}</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            {% for skill in expert_data.expert.skills|slice:":3" %}
+                            <span class="badge badge-outline text-xs">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'expert_profile' expert_data.expert.oxid %}" class="btn btn-sm btn-outline w-full">
+                            View Profile
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Apply Card -->
+            {% if user.is_authenticated %}
+                {% if is_owner %}
+                <div class="card p-6">
+                    <h3 class="font-bold mb-4">Manage This Job</h3>
+                    <div class="space-y-3">
+                        <a href="{% url 'job_applicants' job.id %}" class="btn btn-primary w-full">
+                            <i data-lucide="users" class="mr-2 h-4 w-4"></i>
+                            View Applicants
+                        </a>
+                        <a href="{% url 'update_job' job.id %}" class="btn btn-outline w-full">
+                            <i data-lucide="edit-2" class="mr-2 h-4 w-4"></i>
+                            Edit Job
+                        </a>
+                        <form method="post" action="{% url 'delete_job' job.id %}" 
+                              onsubmit="return confirm('Delete this job? This action cannot be undone.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline w-full text-destructive hover:bg-destructive hover:text-white">
+                                <i data-lucide="trash-2" class="mr-2 h-4 w-4"></i>
+                                Delete Job
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% elif user.user_role == 'expert' %}
+                <div class="card p-6">
+                    <h3 class="font-bold mb-2">Interested?</h3>
+                    <p class="text-sm text-muted-foreground mb-4">
+                        Apply for this opportunity and showcase your expertise.
+                    </p>
+                    {% if job.status == 'open' %}
+                    <form method="post" action="{% url 'apply_job' job.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary w-full">
+                            <i data-lucide="send" class="mr-2 h-4 w-4"></i>
+                            Apply Now
+                        </button>
+                    </form>
+                    {% else %}
+                    <button disabled class="btn btn-outline w-full opacity-50 cursor-not-allowed">
+                        Applications Closed
+                    </button>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% else %}
+            <div class="card p-6">
+                <h3 class="font-bold mb-2">Interested?</h3>
+                <p class="text-sm text-muted-foreground mb-4">
+                    Login to apply for this opportunity.
+                </p>
+                <a href="{% url 'login' %}" class="btn btn-primary w-full">
+                    Login to Apply
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Company Info -->
+            <div class="card p-6">
+                <h3 class="font-bold mb-4">About the Company</h3>
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-sm text-muted-foreground mb-1">Company Name</p>
+                        <p class="font-medium">{{ job.company_name }}</p>
+                    </div>
+                    {% if job.location %}
+                    <div>
+                        <p class="text-sm text-muted-foreground mb-1">Location</p>
+                        <p class="font-medium">{{ job.location }}</p>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <p class="text-sm text-muted-foreground mb-1">Posted By</p>
+                        <p class="font-medium">{{ job.posted_by.name }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="card p-6">
+                <h3 class="font-bold mb-4">Job Statistics</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-muted-foreground">Status</span>
+                        <span class="font-medium">{{ job.get_status_display }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-muted-foreground">Type</span>
+                        <span class="font-medium">{{ job.get_job_type_display }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-muted-foreground">Posted</span>
+                        <span class="font-medium">{{ job.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    {% if is_owner %}
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-muted-foreground">Applicants</span>
+                        <span class="font-medium">{{ job.applicants_count }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}
