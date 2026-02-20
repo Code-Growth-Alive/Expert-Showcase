@@ -26,16 +26,16 @@ class Command(BaseCommand):
         users = []
         
         user_data = [
-            {'email': 'elena.martinez@example.com', 'name': 'Elena Martinez', 'title': 'Senior Urban Planner', 'role': 'expert'},
-            {'email': 'marcus.okafor@example.com', 'name': 'Marcus Okafor', 'title': 'Infrastructure Specialist', 'role': 'expert'},
-            {'email': 'amara.njeri@example.com', 'name': 'Amara Njeri', 'title': 'GIS Analyst', 'role': 'expert'},
-            {'email': 'david.kim@example.com', 'name': 'David Kim', 'title': 'Sustainable Design Architect', 'role': 'expert'},
-            {'email': 'fatima.hassan@example.com', 'name': 'Fatima Hassan', 'title': 'Transportation Engineer', 'role': 'expert'},
-            {'email': 'city.planning@nairobi.ke', 'name': 'Nairobi City Planning', 'title': 'City Planning Authority', 'role': 'company'},
-            {'email': 'urbandev@lagos.ng', 'name': 'Lagos Urban Development', 'title': 'Urban Development Corporation', 'role': 'company'},
-            {'email': 'greenarch@example.com', 'name': 'Green Architecture Ltd', 'title': 'Sustainable Architecture Firm', 'role': 'company'},
-            {'email': 'smart.cities@example.com', 'name': 'Smart Cities Initiative', 'title': 'Technology Integration', 'role': 'company'},
-            {'email': 'housing.dev@example.com', 'name': 'Housing Development NGO', 'title': 'Affordable Housing', 'role': 'company'},
+            {'email': 'elena.martinez@example.com', 'first_name': 'Elena', 'last_name': 'Martinez', 'role': 'expert'},
+            {'email': 'marcus.okafor@example.com', 'first_name': 'Marcus', 'last_name': 'Okafor', 'role': 'expert'},
+            {'email': 'amara.njeri@example.com', 'first_name': 'Amara', 'last_name': 'Njeri', 'role': 'expert'},
+            {'email': 'david.kim@example.com', 'first_name': 'David', 'last_name': 'Kim', 'role': 'expert'},
+            {'email': 'fatima.hassan@example.com', 'first_name': 'Fatima', 'last_name': 'Hassan', 'role': 'expert'},
+            {'email': 'city.planning@nairobi.ke', 'first_name': 'Nairobi', 'last_name': 'City Planning', 'role': 'company'},
+            {'email': 'urbandev@lagos.ng', 'first_name': 'Lagos', 'last_name': 'Urban Development', 'role': 'company'},
+            {'email': 'greenarch@example.com', 'first_name': 'Green', 'last_name': 'Architecture Ltd', 'role': 'company'},
+            {'email': 'smart.cities@example.com', 'first_name': 'Smart Cities', 'last_name': 'Initiative', 'role': 'company'},
+            {'email': 'housing.dev@example.com', 'first_name': 'Housing', 'last_name': 'Development NGO', 'role': 'company'},
         ]
         
         for data in user_data:
@@ -43,17 +43,17 @@ class Command(BaseCommand):
                 email=data['email'],
                 defaults={
                     'username': data['email'].split('@')[0],
-                    'name': data['name'],
-                    'title': data['title'],
+                    'first_name': data['first_name'],
+                    'last_name': data['last_name'],
                     'user_role': data['role'],
                 }
             )
             if created:
                 user.set_password('password123')
                 user.save()
-                self.stdout.write(f'  ✓ Created user: {user.name}')
+                self.stdout.write(f'  ✓ Created user: {user.first_name} {user.last_name}')
             else:
-                self.stdout.write(f'  - User exists: {user.name}')
+                self.stdout.write(f'  - User exists: {user.first_name} {user.last_name}')
             users.append(user)
         
         return users
