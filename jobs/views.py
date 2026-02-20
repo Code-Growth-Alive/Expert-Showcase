@@ -239,6 +239,71 @@ def delete_job(request, job_id):
         return redirect('login')
 
 
+def update_job(request, job_id):
+    """
+    Update/edit a job posting (requires ownership).
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please login to edit this job.')
+        return redirect('login')
+    
+    try:
+        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        job = get_object_or_404(JobPost, id=job_id, posted_by=user_obj)
+        
+        if request.method == 'POST':
+            # Get form data
+            title = request.POST.get('title', '').strip()
+            description = request.POST.get('description', '').strip()
+            company_name = request.POST.get('company_name', '').strip()
+            job_type = request.POST.get('job_type', 'consulting')
+            location = request.POST.get('location', '').strip()
+            duration = request.POST.get('duration', '').strip()
+            budget_min = request.POST.get('budget_min', '').strip()
+            budget_max = request.POST.get('budget_max', '').strip()
+            skills_input = request.POST.get('required_skills', '').strip()
+            status = request.POST.get('status', 'open')
+            
+            # Validate required fields
+            if not title or not description:
+                messages.error(request, 'Title and description are required.')
+                return render(request, 'update_job.html', {'job': job})
+            
+            # Parse skills (comma-separated)
+            required_skills = [s.strip() for s in skills_input.split(',') if s.strip()]
+            
+            # Update job fields
+            job.title = title
+            job.description = description
+            job.company_name = company_name or user.get('name', 'Anonymous')
+            job.job_type = job_type
+            job.location = location
+            job.duration = duration
+            job.budget_min = budget_min
+            job.budget_max = budget_max
+            job.required_skills = required_skills
+            job.status = status
+            job.save()
+            
+            messages.success(request, f'Job "{title}" updated successfully!')
+            return redirect('job_detail', job_id=job.id)
+        
+        # GET request - show form
+        # Convert skills list to comma-separated string for the form
+        skills_string = ', '.join(job.required_skills) if job.required_skills else ''
+        
+        return render(request, 'update_job.html', {
+            'job': job,
+            'skills_string': skills_string,
+        })
+        
+    except User.DoesNotExist:
+        messages.error(request, 'User not found.')
+        return redirect('login')
+
+
 @require_http_methods(["POST"])
 def apply_job(request, job_id):
     """
