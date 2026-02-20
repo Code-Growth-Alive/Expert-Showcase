@@ -114,8 +114,10 @@ def my_jobs(request):
         from users.models import User
         user_obj = User.objects.get(email=user.get('email'))
         
-        # Get all jobs posted by this user
-        jobs = JobPost.objects.filter(posted_by=user_obj).order_by('-created_at')
+        # Get all jobs posted by this user with applicant counts
+        jobs = JobPost.objects.filter(posted_by=user_obj).annotate(
+            real_applicants_count=Count('applications')
+        ).order_by('-created_at')
         
         return render(request, 'my_jobs.html', {
             'jobs': jobs,
