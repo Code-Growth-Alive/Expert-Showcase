@@ -9,19 +9,6 @@
         {% include 'expert_dashboard.html' %}
     {% elif user.user_role == 'company' %}
         {% include 'company_dashboard.html' %}
-    {% elif user.user_role == 'donor' %}
-        <div>
-            <h1 class="text-3xl font-serif font-bold mb-6">Donor Dashboard</h1>
-            <div class="card p-12 text-center">
-                <i data-lucide="heart" class="h-12 w-12 text-primary mx-auto mb-4"></i>
-                <h2 class="text-xl font-bold mb-2">Welcome, {{ user.name }}</h2>
-                <p class="text-muted-foreground mb-6">Track project impact and transparency.</p>
-                <a href="{% url 'home' %}" class="btn btn-primary">
-                    <i data-lucide="search" class="mr-2 h-4 w-4"></i>
-                    Browse Projects
-                </a>
-            </div>
-        </div>
     {% else %}
         <div class="card p-12 text-center">
             <h2 class="text-2xl font-bold mb-4">Welcome to Urban Track AI</h2>

@@ -20,7 +20,7 @@
             <!-- Role Selection -->
             <div class="space-y-3">
                 <label class="text-sm font-medium">I am a:</label>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2">
                     <button
                         type="button"
                         data-role="expert"
@@ -36,14 +36,6 @@
                         onclick="selectRole('company', this)"
                     >
                         🤝 Firm
-                    </button>
-                    <button
-                        type="button"
-                        data-role="donor"
-                        class="role-btn p-2 rounded-lg border-2 transition text-xs font-medium capitalize border-muted hover:border-muted-foreground"
-                        onclick="selectRole('donor', this)"
-                    >
-                        💰 Donor
                     </button>
                 </div>
                 <input type="hidden" id="user_role" name="user_role" value="expert" />
@@ -127,32 +119,28 @@
         // Update descriptive text
         const descriptions = {
             expert: 'Create your certified expert profile.',
-            company: 'Register your firm to recruit certified experts.',
-            donor: 'Track project impact and transparency.'
+            company: 'Register your firm to recruit certified experts.'
         };
         document.getElementById('role-description').textContent = descriptions[role];
         
         // Update title label
         const titleLabels = {
             expert: 'Professional Title',
-            company: 'Organization Name',
-            donor: 'Organization Name'
+            company: 'Organization Name'
         };
         document.getElementById('title-label').textContent = titleLabels[role];
         
         // Update placeholder
         const placeholders = {
             expert: 'e.g. Senior Urban Planner',
-            company: 'e.g. Urban Planning Consultants Inc.',
-            donor: 'e.g. Development Agency Foundation'
+            company: 'e.g. Urban Planning Consultants Inc.'
         };
         document.getElementById('title').placeholder = placeholders[role];
         
         // Update submit button text
         const submitTexts = {
             expert: 'Get Certified',
-            company: 'Register',
-            donor: 'Register'
+            company: 'Register'
         };
         document.getElementById('submit-text').textContent = submitTexts[role];
     }

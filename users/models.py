@@ -9,8 +9,7 @@ class User(AbstractUser):
         max_length=20,
         choices=[
             ('expert', 'Expert'),
-            ('company', 'Company'),
-            ('donor', 'Donor')
+            ('company', 'Company')
         ],
         default='expert'
     )
