@@ -30,6 +30,13 @@
             </div>
             <p class="text-3xl font-bold">{{ projects|length }}</p>
         </div>
+        <a href="{% url 'my_applications' %}" class="card p-6 hover:shadow-lg transition-shadow cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm text-muted-foreground">My Applications</span>
+                <i data-lucide="send" class="h-4 w-4 text-primary"></i>
+            </div>
+            <p class="text-3xl font-bold">{{ applications_count|default:0 }}</p>
+        </a>
         <div class="card p-6">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-muted-foreground">Skills</span>
@@ -43,13 +50,6 @@
                 <i data-lucide="eye" class="h-4 w-4 text-primary"></i>
             </div>
             <p class="text-3xl font-bold">{{ profile_views|default:0 }}</p>
-        </div>
-        <div class="card p-6">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-sm text-muted-foreground">OXID</span>
-                <i data-lucide="award" class="h-4 w-4 text-primary"></i>
-            </div>
-            <p class="text-lg font-mono font-bold">{{ user.oxid }}</p>
         </div>
     </div>
 

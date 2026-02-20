@@ -338,6 +338,10 @@ def dashboard(request):
     publications = expert.publications.all()
     awards = expert.awards.all()
     
+    # Get applications count
+    from jobs.models import JobApplication
+    applications_count = JobApplication.objects.filter(applicant=user_obj).count()
+    
     return render(request, 'dashboard.html', {
         'projects': projects,
         'education': education,
@@ -347,6 +351,7 @@ def dashboard(request):
         'publications': publications,
         'awards': awards,
         'profile_views': expert.profile_views,
+        'applications_count': applications_count,
     })
 
 
