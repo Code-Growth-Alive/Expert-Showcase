@@ -85,7 +85,7 @@ class Command(BaseCommand):
                     bio=expert_data['bio'],
                     email=expert_data['email'],
                     location=expert_data['location'],
-                    avatar=f"https://api.dicebear.com/7.x/avataaars/svg?seed={expert_data['name']}",
+                    avatar_url=f"https://api.dicebear.com/7.x/avataaars/svg?seed={expert_data['name']}",
                     skills=expert_data['skills'],
                     certification_status=expert_data['certification_status'],
                 )

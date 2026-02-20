@@ -43,7 +43,7 @@ def login_api(request):
         login(request, user)
         # Get expert profile
         try:
-            expert = user.expert
+            expert = user.expert_profile
             expert_serializer = ExpertSerializer(expert)
             return Response(expert_serializer.data)
         except:
@@ -71,7 +71,7 @@ def current_user(request):
     """Get current authenticated user"""
     if request.user.is_authenticated:
         try:
-            expert = request.user.expert
+            expert = request.user.expert_profile
             expert_serializer = ExpertSerializer(expert)
             return Response(expert_serializer.data)
         except:

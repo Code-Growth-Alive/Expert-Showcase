@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.utils import timezone
 from django.http import HttpResponse
 from django.template.loader import render_to_string
+from django.db.models import Q
 from datetime import datetime
 from weasyprint import HTML
 import tempfile
