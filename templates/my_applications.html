@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications - Urban Track AI{% endblock %}
+
+{% block content %}
+<div class="container px-4 md:px-6 py-10">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+        <div>
+            <h1 class="text-3xl font-serif font-bold tracking-tight">My Applications</h1>
+            <p class="text-muted-foreground mt-1">Track your job applications and their status</p>
+        </div>
+        <a href="{% url 'job_board' %}" class="btn btn-primary">
+            <i data-lucide="search" class="mr-2 h-4 w-4"></i>
+            Browse More Jobs
+        </a>
+    </div>
+
+    <!-- Applications List -->
+    {% if applications %}
+    <div class="space-y-4">
+        {% for app in applications %}
+        <div class="card overflow-hidden">
+            <div class="p-6">
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <!-- Job Details -->
+                    <div class="flex-1">
+                        <div class="flex items-start justify-between gap-4 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">{{ app.job.title }}</h3>
+                                <p class="text-sm text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="building" class="h-3 w-3"></i>
+                                        {{ app.job.company_name }}
+                                    </span>
+                                    {% if app.job.location %}
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="map-pin" class="h-3 w-3"></i>
+                                        {{ app.job.location }}
+                                    </span>
+                                    {% endif %}
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="calendar" class="h-3 w-3"></i>
+                                        Applied {{ app.created_at|date:"M d, Y" }}
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                {% if app.status == 'pending' %}
+                                <span class="badge" style="background-color: #f59e0b; color: white;">
+                                    <i data-lucide="clock" class="h-3 w-3 mr-1"></i>
+                                    Pending Review
+                                </span>
+                                {% elif app.status == 'reviewed' %}
+                                <span class="badge" style="background-color: #3b82f6; color: white;">
+                                    <i data-lucide="eye" class="h-3 w-3 mr-1"></i>
+                                    Under Review
+                                </span>
+                                {% elif app.status == 'accepted' %}
+                                <span class="badge" style="background-color: #10b981; color: white;">
+                                    <i data-lucide="check-circle" class="h-3 w-3 mr-1"></i>
+                                    Accepted
+                                </span>
+                                {% else %}
+                                <span class="badge" style="background-color: #ef4444; color: white;">
+                                    <i data-lucide="x-circle" class="h-3 w-3 mr-1"></i>
+                                    Not Selected
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <p class="text-muted-foreground mb-4 line-clamp-2">
+                            {{ app.job.description }}
+                        </p>
+                        
+                        {% if app.job.required_skills %}
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            {% for skill in app.job.required_skills|slice:":5" %}
+                            <span class="badge badge-secondary text-xs">{{ skill }}</span>
+                            {% endfor %}
+                            {% if app.job.required_skills|length > 5 %}
+                            <span class="badge badge-outline text-xs">+{{ app.job.required_skills|length|add:"-5" }}</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if app.cover_letter %}
+                        <div class="mt-3 p-3 bg-muted rounded-lg">
+                            <p class="text-xs text-muted-foreground mb-1 font-medium">Your Cover Letter:</p>
+                            <p class="text-sm">{{ app.cover_letter }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="flex items-center gap-6 text-sm text-muted-foreground mt-4">
+                            {% if app.job.budget_min %}
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="dollar-sign" class="h-4 w-4"></i>
+                                {{ app.job.budget_min }} - {{ app.job.budget_max }}
+                            </span>
+                            {% endif %}
+                            {% if app.job.duration %}
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="clock" class="h-4 w-4"></i>
+                                {{ app.job.duration }}
+                            </span>
+                            {% endif %}
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="circle" class="h-3 w-3 {% if app.job.status == 'open' %}text-green-600 fill-current{% else %}text-gray-400 fill-current{% endif %}"></i>
+                                {{ app.job.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="flex flex-col gap-2 lg:w-52">
+                        <a href="{% url 'job_detail' app.job.id %}" class="btn btn-outline text-sm">
+                            <i data-lucide="eye" class="mr-2 h-4 w-4"></i>
+                            View Job Details
+                        </a>
+                        
+                        {% if app.status == 'accepted' %}
+                        <a href="mailto:{{ app.job.posted_by.email }}" class="btn btn-primary text-sm">
+                            <i data-lucide="mail" class="mr-2 h-4 w-4"></i>
+                            Contact Employer
+                        </a>
+                        {% endif %}
+                        
+                        {% if app.status == 'pending' and app.job.status == 'open' %}
+                        <button class="btn btn-ghost text-sm text-muted-foreground">
+                            <i data-lucide="clock" class="mr-2 h-4 w-4"></i>
+                            Awaiting Response
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination could go here -->
+    
+    {% else %}
+    <!-- No Applications State -->
+    <div class="card p-12 text-center">
+        <i data-lucide="send" class="h-16 w-16 text-muted-foreground mx-auto mb-4"></i>
+        <h3 class="text-xl font-bold mb-2">No Applications Yet</h3>
+        <p class="text-muted-foreground mb-6">
+            You haven't applied to any opportunities yet. Browse the job board to find projects that match your skills!
+        </p>
+        <a href="{% url 'job_board' %}" class="btn btn-primary">
+            <i data-lucide="search" class="mr-2 h-4 w-4"></i>
+            Explore Opportunities
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}
