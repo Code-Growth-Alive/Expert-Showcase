@@ -2,7 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
-from jobs.models import JobPost
+from django.db.models import Count
+from jobs.models import JobPost, JobApplication
 from experts.matching import suggest_experts_for_job
 
 
@@ -184,4 +185,55 @@ def delete_job(request, job_id):
     except User.DoesNotExist:
         messages.error(request, 'User not found.')
         return redirect('login')
+
+
+@require_http_methods(["POST"])
+def apply_job(request, job_id):
+    """
+    Apply for a job/opportunity (experts only).
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please login to apply for opportunities.')
+        return redirect('login')
+    
+    # Check if user is an expert
+    if user.get('user_role') != 'expert':
+        messages.error(request, 'Only experts can apply for opportunities.')
+        return redirect('job_board')
+    
+    try:
+        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        job = get_object_or_404(JobPost, id=job_id, status='open')
+        
+        # Check if already applied
+        if JobApplication.objects.filter(job=job, applicant=user_obj).exists():
+            messages.info(request, 'You have already applied for this opportunity.')
+            return redirect('job_board')
+        
+        # Get cover letter if provided
+        cover_letter = request.POST.get('cover_letter', '')
+        
+        # Create application
+        application = JobApplication.objects.create(
+            job=job,
+            applicant=user_obj,
+            cover_letter=cover_letter,
+            status='pending'
+        )
+        
+        # Update applicants count on the job
+        job.applicants_count = job.applications.count()
+        job.save()
+        
+        messages.success(request, f'Application submitted successfully for "{job.title}"!')
+        return redirect('job_board')
+        
+    except User.DoesNotExist:
+        messages.error(request, 'User not found. Please login again.')
+        return redirect('login')
+    except Exception as e:
+        messages.error(request, f'Error submitting application: {str(e)}')
+        return redirect('job_board')
 
