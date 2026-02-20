@@ -5,63 +5,173 @@
 {% block show_header %}{% with show_header=False %}{% endwith %}{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-center min-h-[calc(100vh-4rem)] bg-secondary/10">
-    <div class="card w-full max-w-md p-8">
-        <div class="space-y-1 mb-6">
-            <h1 class="text-2xl font-serif font-bold text-center">Urban Track AI</h1>
-            <p class="text-center text-sm text-muted-foreground">
-                Log in to access your certified profile and project history
-            </p>
-        </div>
+<div class="min-h-screen bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5">
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex items-center justify-center min-h-[calc(100vh-4rem)]">
+            <div class="grid lg:grid-cols-2 gap-8 w-full max-w-6xl">
+                
+                <!-- Left Side - Welcome -->
+                <div class="hidden lg:flex flex-col justify-center space-y-8 p-8">
+                    <div class="space-y-4">
+                        <h1 class="text-5xl font-serif font-bold leading-tight">
+                            Welcome Back to<br/>
+                            <span class="text-primary">Urban Track AI</span>
+                        </h1>
+                        <p class="text-xl text-muted-foreground">
+                            Continue building your certified career and connecting with premium opportunities.
+                        </p>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="text-center p-4 bg-white/50 backdrop-blur rounded-xl">
+                            <div class="text-3xl font-bold text-primary mb-1">500+</div>
+                            <div class="text-sm text-muted-foreground">Experts</div>
+                        </div>
+                        <div class="text-center p-4 bg-white/50 backdrop-blur rounded-xl">
+                            <div class="text-3xl font-bold text-primary mb-1">150+</div>
+                            <div class="text-sm text-muted-foreground">Companies</div>
+                        </div>
+                        <div class="text-center p-4 bg-white/50 backdrop-blur rounded-xl">
+                            <div class="text-3xl font-bold text-primary mb-1">1200+</div>
+                            <div class="text-sm text-muted-foreground">Projects</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Testimonial -->
+                    <div class="bg-white/70 backdrop-blur rounded-2xl p-6 border border-primary/10">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                A
+                            </div>
+                            <div>
+                                <div class="font-semibold">Amara Okafor</div>
+                                <div class="text-sm text-muted-foreground">Senior Urban Planner</div>
+                            </div>
+                        </div>
+                        <p class="text-muted-foreground italic">
+                            "Urban Track AI transformed my career. I've connected with amazing projects and grown my professional network exponentially."
+                        </p>
+                        <div class="flex items-center mt-3 text-yellow-500">
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Side - Login Form -->
+                <div class="flex items-center justify-center">
+                    <div class="card w-full max-w-md p-8 shadow-2xl">
+                        <div class="space-y-2 mb-8">
+                            <h2 class="text-3xl font-serif font-bold">Sign In</h2>
+                            <p class="text-muted-foreground">
+                                Access your certified profile and project history
+                            </p>
+                        </div>
         
-        <form method="post" class="space-y-4">
+        <form method="post" class="space-y-5">
             {% csrf_token %}
             
             <div class="space-y-2">
-                <label for="email" class="text-sm font-medium">Email</label>
-                <input 
-                    id="email" 
-                    name="email"
-                    type="email" 
-                    placeholder="m@example.com" 
-                    class="input"
-                    required
-                />
+                <label for="email" class="text-sm font-semibold">Email Address</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="mail" class="w-5 h-5 text-muted-foreground"></i>
+                    </div>
+                    <input 
+                        id="email" 
+                        name="email"
+                        type="email" 
+                        placeholder="m@example.com" 
+                        class="input pl-10"
+                        required
+                    />
+                </div>
             </div>
 
             <div class="space-y-2">
-                <label for="password" class="text-sm font-medium">Password</label>
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="Your password"
-                    class="input"
-                    required
-                />
+                <div class="flex items-center justify-between">
+                    <label for="password" class="text-sm font-semibold">Password</label>
+                    <a href="#" class="text-sm text-primary hover:underline font-medium">Forgot?</a>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="lock" class="w-5 h-5 text-muted-foreground"></i>
+                    </div>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        class="input pl-10 pr-10"
+                        required
+                    />
+                    <button 
+                        type="button"
+                        onclick="togglePassword()"
+                        class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                    >
+                        <i id="eye-icon" data-lucide="eye" class="w-5 h-5 text-muted-foreground hover:text-foreground transition"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="bg-primary/5 p-3 rounded-md text-xs text-muted-foreground">
-                <p class="font-bold mb-1">Demo Accounts:</p>
-                <ul class="list-disc list-inside">
-                    <li>elena@example.com / password123</li>
-                    <li>marcus@example.com / password123</li>
-                </ul>
+            <div class="bg-gradient-to-r from-primary/5 to-accent/5 p-4 rounded-xl border border-primary/10">
+                <p class="font-semibold text-sm mb-2 flex items-center">
+                    <i data-lucide="info" class="w-4 h-4 mr-2"></i>
+                    Demo Accounts
+                </p>
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between p-2 bg-white/50 rounded-lg">
+                        <span class="font-medium">Expert:</span>
+                        <code class="text-primary">elena@example.com</code>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-white/50 rounded-lg">
+                        <span class="font-medium">Company:</span>
+                        <code class="text-primary">marcus@example.com</code>
+                    </div>
+                    <div class="text-center text-muted-foreground mt-2">
+                        Password: <code class="text-foreground">password123</code>
+                    </div>
+                </div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-full">
+            <button type="submit" class="btn btn-primary w-full h-12 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-200">
                 Sign In
+                <i data-lucide="log-in" class="w-5 h-5 ml-2 inline-block"></i>
             </button>
             
-            <div class="text-center text-sm text-muted-foreground">
-                Need certification?{' '}
-                <a href="{% url 'register' %}" class="text-primary hover:underline font-medium">Join Network</a>
+            <div class="text-center text-sm text-muted-foreground pt-2">
+                Need certification?
+                <a href="{% url 'register' %}" class="text-primary hover:underline font-semibold ml-1">Join Network</a>
             </div>
         </form>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eye-icon');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            eyeIcon.setAttribute('data-lucide', 'eye-off');
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.setAttribute('data-lucide', 'eye');
+        }
+        
+        lucide.createIcons();
+    }
+    
     lucide.createIcons();
 </script>
 {% endblock %}
