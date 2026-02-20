@@ -154,6 +154,20 @@ html {
     font-size: 1.125rem;
 }
 
+/* Touch-friendly tap targets */
+@media (hover: none) and (pointer: coarse) {
+    /* Larger tap targets on touch devices */
+    .btn, a.btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    /* Better touch spacing */
+    button, a {
+        touch-action: manipulation;
+    }
+}
+
 /* Loading spinner */
 .spinner {
     border: 2px solid hsl(220 10% 85%);
@@ -179,6 +193,60 @@ html {
     .container {
         padding-left: 1rem;
         padding-right: 1rem;
+    }
+    
+    /* Better button sizing on mobile */
+    .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.8125rem;
+    }
+    
+    /* Adjust card padding on mobile */
+    .card {
+        padding: 1rem;
+    }
+    
+    /* Better text sizing */
+    h1 {
+        font-size: 1.75rem;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    /* Stack grid items on mobile */
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    
+    /* Better spacing for mobile */
+    .gap-6 {
+        gap: 1rem;
+    }
+    
+    /* Reduce padding on mobile */
+    .py-10 {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+}
+
+/* Small mobile devices */
+@media (max-width: 640px) {
+    /* Further reduce text sizes */
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    h2 {
+        font-size: 1.25rem;
+    }
+    
+    /* Smaller buttons on very small screens */
+    .btn {
+        padding: 0.5rem 0.875rem;
+        font-size: 0.75rem;
     }
 }
 
