@@ -544,7 +544,7 @@ def expert_profile(request, oxid):
     })
 
 
-def cv_generator(request):
+def cv_generator(request, oxid=None):
     """CV Generator page"""
     user = request.session.get('user')
     if not user:
@@ -553,35 +553,45 @@ def cv_generator(request):
     # Get or create Expert profile
     from users.models import User
     expert = None
-    try:
-        user_obj = User.objects.get(email=user.get('email'))
-        
-        # Try to get Expert profile by user first, then by OXID
+    
+    # If oxid is provided in URL, fetch that specific expert
+    if oxid:
         try:
-            expert = Expert.objects.get(user=user_obj)
+            expert = Expert.objects.get(oxid=oxid)
         except Expert.DoesNotExist:
+            messages.error(request, f'Expert with OXID {oxid} not found')
+            return redirect('dashboard')
+    else:
+        # Otherwise, get or create the logged-in user's expert profile
+        try:
+            user_obj = User.objects.get(email=user.get('email'))
+            
+            # Try to get Expert profile by user first, then by OXID
             try:
-                expert = Expert.objects.get(oxid=user.get('oxid'))
-                # Associate with user if found
-                if not expert.user:
-                    expert.user = user_obj
-                    expert.save()
+                expert = Expert.objects.get(user=user_obj)
             except Expert.DoesNotExist:
-                # Create new Expert profile
-                expert = Expert.objects.create(
-                    user=user_obj,
-                    oxid=user.get('oxid'),
-                    name=user.get('name'),
-                    title=user.get('title', 'Professional'),
-                    email=user.get('email'),
-                    bio=user.get('bio', ''),
-                    location=user.get('location', ''),
-                    skills=user.get('skills', []),
-                    certification_status='certified'
-                )
-    except User.DoesNotExist:
-        messages.error(request, 'User account not found')
-        return redirect('login')
+                try:
+                    expert = Expert.objects.get(oxid=user.get('oxid'))
+                    # Associate with user if found
+                    if not expert.user:
+                        expert.user = user_obj
+                        expert.save()
+                except Expert.DoesNotExist:
+                    # Create new Expert profile
+                    expert = Expert.objects.create(
+                        user=user_obj,
+                        oxid=user.get('oxid'),
+                        name=user.get('name'),
+                        title=user.get('title', 'Professional'),
+                        email=user.get('email'),
+                        bio=user.get('bio', ''),
+                        location=user.get('location', ''),
+                        skills=user.get('skills', []),
+                        certification_status='certified'
+                    )
+        except User.DoesNotExist:
+            messages.error(request, 'User account not found')
+            return redirect('login')
     
     # Get CV components from database
     cv_data = {
@@ -676,15 +686,24 @@ def download_cv_pdf(request):
         **cv_data,
     })
     
-    # Generate PDF
-    html = HTML(string=html_string, base_url=request.build_absolute_uri('/'))
-    pdf_file = html.write_pdf()
-    
-    # Create response
-    response = HttpResponse(pdf_file, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="CV_{user.get("name", "Expert").replace(" ", "_")}.pdf"'
-    
-    return response
+    # Generate PDF with error handling
+    try:
+        html = HTML(string=html_string, base_url=request.build_absolute_uri('/'))
+        pdf_file = html.write_pdf()
+        
+        # Create response
+        response = HttpResponse(pdf_file, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="CV_{user.get("name", "Expert").replace(" ", "_")}.pdf"'
+        
+        return response
+    except AttributeError as e:
+        if 'pango_context_set_round_glyph_positions' in str(e):
+            messages.error(request, 'PDF generation is currently unavailable due to a system library compatibility issue. Please contact support.')
+            return redirect('cv_generator')
+        raise
+    except Exception as e:
+        messages.error(request, f'An error occurred while generating the PDF: {str(e)}')
+        return redirect('cv_generator')
 
 
 def job_board(request):
