@@ -110,7 +110,7 @@ urllib3==2.6.3
 uvicorn==0.40.0
 vine==5.1.0
 wcwidth==0.5.3
-weasyprint==57.1
+# xhtml2pdf==0.2.16  # Temporarily disabled - use browser print to PDF instead
 webencodings==0.5.1
 whitenoise==6.11.0
 yarl==1.22.0

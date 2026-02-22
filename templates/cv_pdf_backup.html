@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CV - {{ expert.name }}</title>
+    <style>
+        @page {
+            margin: 1.5cm;
+            size: A4;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            font-size: 11pt;
+        }
+        .container {
+            max-width: 100%;
+        }
+        .header {
+            background: linear-gradient(135deg, #192661 100%);
+            color: white;
+            padding: 30px;
+            margin-bottom: 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+        }
+        .header-info {
+            flex: 1;
+        }
+        .header h1 {
+            font-size: 24pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .header .subtitle {
+            font-size: 13pt;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+        .header .oxid {
+            font-size: 10pt;
+            opacity: 0.75;
+        }
+        .cert-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: right;
+        }
+        .cert-badge .label {
+            font-size: 8pt;
+            opacity: 0.75;
+        }
+        .cert-badge .value {
+            font-weight: bold;
+            font-size: 11pt;
+        }
+        .section {
+            padding: 25px 30px;
+            border-bottom: 2px solid #e5e7eb;
+            page-break-inside: avoid;
+        }
+        .section:last-child {
+            border-bottom: none;
+        }
+        .section-title {
+            font-size: 15pt;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 10pt;
+        }
+        .contact-item {
+            display: flex;
+            gap: 8px;
+        }
+        .contact-item .label {
+            font-weight: 600;
+        }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .skill-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .skill-bullet {
+            width: 6px;
+            height: 6px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+        .entry {
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 3px solid #667eea;
+            page-break-inside: avoid;
+        }
+        .entry:last-child {
+            margin-bottom: 0;
+        }
+        .entry-title {
+            font-weight: bold;
+            font-size: 12pt;
+            margin-bottom: 3px;
+        }
+        .entry-org {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .entry-detail {
+            color: #6b7280;
+            font-size: 10pt;
+            margin-bottom: 3px;
+        }
+        .entry-description {
+            color: #374151;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #f3f4f6;
+            color: #374151;
+            border-radius: 4px;
+            font-size: 9pt;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        .cert-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+        }
+        .cert-bullet {
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+        .lang-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        .lang-item {
+            page-break-inside: avoid;
+        }
+        .lang-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .lang-level {
+            color: #6b7280;
+            font-size: 10pt;
+        }
+        .footer {
+            background: #f9fafb;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10pt;
+        }
+        .footer-item .label {
+            color: #6b7280;
+            font-size: 8pt;
+            margin-bottom: 2px;
+        }
+        .footer-item .value {
+            font-weight: bold;
+        }
+        .bio-text {
+            color: #374151;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                {% if expert.avatar %}
+                <img src="{{ expert.avatar.url }}" alt="{{ expert.name }}" class="avatar" />
+                {% elif expert.avatar_url %}
+                <img src="{{ expert.avatar_url }}" alt="{{ expert.name }}" class="avatar" />
+                {% endif %}
+                <div class="header-info">
+                    <h1>{{ expert.name }}</h1>
+                    <div class="subtitle">{{ expert.title|default:'Professional' }}</div>
+                    <div class="oxid">OXID: {{ expert.oxid }}</div>
+                </div>
+                <div class="cert-badge">
+                    <div class="label">Certified by</div>
+                    <div class="value">Urban Track AI</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="section">
+            <div class="contact-grid">
+                {% if expert.email %}
+                <div class="contact-item">
+                    <span class="label">Email:</span>
+                    <span>{{ expert.email }}</span>
+                </div>
+                {% endif %}
+                {% if expert.location %}
+                <div class="contact-item">
+                    <span class="label">Location:</span>
+                    <span>{{ expert.location }}</span>
+                </div>
+                {% endif %}
+                {% if expert.created_at %}
+                <div class="contact-item">
+                    <span class="label">Member Since:</span>
+                    <span>{{ expert.created_at.year }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Professional Summary -->
+        {% if expert.bio %}
+        <div class="section">
+            <h2 class="section-title">Professional Summary</h2>
+            <p class="bio-text">{{ expert.bio }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Skills -->
+        {% if user.skills %}
+        <div class="section">
+            <h2 class="section-title">Core Competencies</h2>
+            <div class="skills-grid">
+                {% for skill in user.skills %}
+                <div class="skill-item">
+                    <div class="skill-bullet"></div>
+                    <span>{{ skill }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Education -->
+        {% if education %}
+        <div class="section">
+            <h2 class="section-title">Education</h2>
+            {% for edu in education %}
+            <div class="entry">
+                <div class="entry-title">{{ edu.degree }}</div>
+                <div class="entry-org">{{ edu.institution }}</div>
+                {% if edu.field_of_study %}
+                <div class="entry-detail">{{ edu.field_of_study }}</div>
+                {% endif %}
+                <div class="entry-detail">{{ edu.year }}</div>
+                {% if edu.description %}
+                <div class="entry-description">{{ edu.description }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Work Experience -->
+        {% if experiences %}
+        <div class="section">
+            <h2 class="section-title">Work Experience</h2>
+            {% for exp in experiences %}
+            <div class="entry">
+                <div class="entry-title">{{ exp.title }}</div>
+                <div class="entry-org">{{ exp.company }}</div>
+                {% if exp.location %}
+                <div class="entry-detail">{{ exp.location }}</div>
+                {% endif %}
+                <div class="entry-detail">
+                    {{ exp.start_date }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date }}{% endif %}
+                </div>
+                {% if exp.description %}
+                <div class="entry-description">{{ exp.description }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Projects -->
+        {% if projects %}
+        <div class="section">
+            <h2 class="section-title">Verified Projects</h2>
+            {% for project in projects %}
+            <div class="entry">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 5px;">
+                    <div class="entry-title">{{ project.title }}</div>
+                    <div class="entry-detail" style="white-space: nowrap; margin-left: 15px;">{{ project.date }}</div>
+                </div>
+                <div class="entry-org">{{ project.category }}</div>
+                <div class="entry-description" style="margin-bottom: 10px;">{{ project.description }}</div>
+                {% if project.skills.all %}
+                <div>
+                    {% for skill in project.skills.all %}
+                    <span class="badge">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Certifications -->
+        {% if certifications %}
+        <div class="section">
+            <h2 class="section-title">Certifications & Accreditations</h2>
+            {% for cert in certifications %}
+            <div class="cert-item">
+                <div class="cert-bullet"></div>
+                <div>
+                    <div style="font-weight: 600;">{{ cert.title }}</div>
+                    <div class="entry-detail">{{ cert.organization }} • {{ cert.year }}</div>
+                    {% if cert.credential_id %}
+                    <div class="entry-detail">ID: {{ cert.credential_id }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Languages -->
+        {% if languages %}
+        <div class="section">
+            <h2 class="section-title">Languages</h2>
+            <div class="lang-grid">
+                {% for lang in languages %}
+                <div class="lang-item">
+                    <div class="lang-name">{{ lang.name }}</div>
+                    <div class="lang-level">{{ lang.get_proficiency_display }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Publications -->
+        {% if publications %}
+        <div class="section">
+            <h2 class="section-title">Publications</h2>
+            {% for pub in publications %}
+            <div class="entry">
+                <div style="font-weight: 600; margin-bottom: 3px;">{{ pub.title }}</div>
+                <div class="entry-detail">{{ pub.authors }}</div>
+                <div class="entry-detail" style="font-style: italic;">{{ pub.publication }} ({{ pub.year }})</div>
+                {% if pub.doi %}
+                <div class="entry-detail">DOI: {{ pub.doi }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Awards -->
+        {% if awards %}
+        <div class="section">
+            <h2 class="section-title">Awards & Honors</h2>
+            {% for award in awards %}
+            <div class="cert-item">
+                <div class="cert-bullet"></div>
+                <div>
+                    <div style="font-weight: 600;">{{ award.title }}</div>
+                    <div class="entry-detail">{{ award.issuer }} • {{ award.year }}</div>
+                    {% if award.description %}
+                    <div class="entry-detail" style="margin-top: 5px;">{{ award.description }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-item">
+                <div class="label">Verified Profile</div>
+                <div class="value" style="font-family: monospace;">{{ expert.oxid }}</div>
+            </div>
+            <div class="footer-item">
+                <div class="label">Certified by</div>
+                <div class="value">Urban Track AI</div>
+            </div>
+            <div class="footer-item" style="text-align: right;">
+                <div class="label">Generated</div>
+                <div class="value">{{ today|date:"F d, Y" }}</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

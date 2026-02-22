@@ -7,7 +7,8 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.db.models import Q
 from datetime import datetime
-from weasyprint import HTML
+# from xhtml2pdf import pisa  # Temporarily disabled - use browser print instead
+# from io import BytesIO
 import tempfile
 
 # Import models from correct apps
@@ -616,13 +617,23 @@ def cv_generator(request, oxid=None):
         }
     
     return render(request, 'cv_generator.html', {
+        'expert': expert,
         'today': timezone.now(),
         **cv_data,
     })
 
 
 def download_cv_pdf(request):
-    """Generate and download CV as PDF"""
+    """Generate and download CV as PDF - TEMPORARILY DISABLED"""
+    # Functionality temporarily disabled due to PDF library installation issues
+    # Users should use browser's Print to PDF feature instead
+    messages.info(request, 'Please use the "Save as PDF" button on the CV page to print your CV using your browser.')
+    return redirect('cv_generator')
+
+# Original implementation commented out - uncomment when PDF library is properly installed
+"""
+def download_cv_pdf_original(request):
+    '''Generate and download CV as PDF'''
     user = request.session.get('user')
     if not user:
         return redirect('login')
@@ -681,29 +692,38 @@ def download_cv_pdf(request):
     
     # Render the CV template for PDF
     html_string = render_to_string('cv_pdf.html', {
+        'expert': expert,
         'user': user,
         'today': timezone.now(),
         **cv_data,
     })
     
-    # Generate PDF with error handling
+    # Generate PDF with xhtml2pdf (no system dependencies required)
     try:
-        html = HTML(string=html_string, base_url=request.build_absolute_uri('/'))
-        pdf_file = html.write_pdf()
+        # Create a BytesIO buffer to receive PDF data
+        result = BytesIO()
+        
+        # Convert HTML to PDF
+        pdf = pisa.pisaDocument(BytesIO(html_string.encode('utf-8')), result)
+        
+        if pdf.err:
+            raise Exception('Error generating PDF')
+        
+        # Get the PDF content
+        pdf_content = result.getvalue()
+        result.close()
         
         # Create response
-        response = HttpResponse(pdf_file, content_type='application/pdf')
-        response['Content-Disposition'] = f'attachment; filename="CV_{user.get("name", "Expert").replace(" ", "_")}.pdf"'
+        expert_name = expert.name if expert else user.get('name', 'Expert')
+        response = HttpResponse(pdf_content, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="CV_{expert_name.replace(" ", "_")}.pdf"'
         
         return response
-    except AttributeError as e:
-        if 'pango_context_set_round_glyph_positions' in str(e):
-            messages.error(request, 'PDF generation is currently unavailable due to a system library compatibility issue. Please contact support.')
-            return redirect('cv_generator')
-        raise
+        
     except Exception as e:
-        messages.error(request, f'An error occurred while generating the PDF: {str(e)}')
+        messages.warning(request, f'PDF generation failed: {str(e)}. Please use your browser\'s Print to PDF feature (Ctrl+P or Cmd+P).')
         return redirect('cv_generator')
+"""
 
 
 def job_board(request):
