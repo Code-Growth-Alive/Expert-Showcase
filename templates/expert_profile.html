@@ -123,9 +123,90 @@
         </div>
     </div>
 
+    <!-- Education Section -->
+    {% if education %}
+    <div class="container px-4 md:px-6 py-12 bg-background">
+        <div class="mb-8">
+            <h2 class="text-2xl font-serif font-bold mb-2">Education</h2>
+            <p class="text-muted-foreground">Academic background and qualifications</p>
+        </div>
+
+        <div class="space-y-4">
+            {% for edu in education %}
+            <div class="card p-6">
+                <div class="flex items-start gap-4">
+                    <div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                        <i data-lucide="graduation-cap" class="h-6 w-6 text-primary"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-lg">{{ edu.degree }}</h3>
+                        <p class="text-primary font-medium">{{ edu.institution }}</p>
+                        {% if edu.field_of_study %}
+                        <p class="text-sm text-muted-foreground">{{ edu.field_of_study }}</p>
+                        {% endif %}
+                        <p class="text-sm text-muted-foreground mt-1">{{ edu.year }}</p>
+                        {% if edu.description %}
+                        <p class="text-sm text-muted-foreground mt-2">{{ edu.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Experience Section -->
+    {% if experiences %}
+    <div class="container px-4 md:px-6 py-12">
+        <div class="mb-8">
+            <h2 class="text-2xl font-serif font-bold mb-2">Professional Experience</h2>
+            <p class="text-muted-foreground">Career history and work background</p>
+        </div>
+
+        <div class="space-y-4">
+            {% for exp in experiences %}
+            <div class="card p-6">
+                <div class="flex items-start gap-4">
+                    <div class="h-12 w-12 rounded-full bg-secondary/10 flex items-center justify-center shrink-0">
+                        <i data-lucide="briefcase" class="h-6 w-6 text-secondary"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-lg">{{ exp.title }}</h3>
+                                <p class="text-primary font-medium">{{ exp.company }}</p>
+                            </div>
+                            {% if exp.from_platform %}
+                            <span class="badge badge-accent text-xs">Platform Project</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-3 text-sm text-muted-foreground mt-1">
+                            {% if exp.location %}
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="map-pin" class="h-3 w-3"></i>
+                                {{ exp.location }}
+                            </span>
+                            {% endif %}
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="calendar" class="h-3 w-3"></i>
+                                {{ exp.start_date }} - {% if exp.is_current or not exp.end_date %}Present{% else %}{{ exp.end_date }}{% endif %}
+                            </span>
+                        </div>
+                        {% if exp.description %}
+                        <p class="text-sm text-muted-foreground mt-3">{{ exp.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Accreditations Section -->
     {% if certifications %}
-    <div class="container px-4 md:px-6 py-12">
+    <div class="container px-4 md:px-6 py-12 bg-background">
         <div class="mb-8">
             <h2 class="text-2xl font-serif font-bold mb-2">Accreditations & Certifications</h2>
             <p class="text-muted-foreground">Professional certifications and validations</p>
@@ -137,9 +218,109 @@
                 <div class="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
                     <i data-lucide="award" class="h-6 w-6 text-accent"></i>
                 </div>
-                <div>
+                <div class="flex-1">
                     <h3 class="font-bold">{{ acc.title }}</h3>
                     <p class="text-sm text-muted-foreground">{{ acc.organization }} • {{ acc.year }}</p>
+                    {% if acc.credential_id %}
+                    <p class="text-xs text-muted-foreground mt-1">ID: {{ acc.credential_id }}</p>
+                    {% endif %}
+                    {% if acc.credential_url %}
+                    <a href="{{ acc.credential_url }}" target="_blank" class="text-xs text-primary hover:underline mt-1 inline-block">
+                        View Credential <i data-lucide="external-link" class="h-3 w-3 inline"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Languages Section -->
+    {% if languages %}
+    <div class="container px-4 md:px-6 py-12">
+        <div class="mb-8">
+            <h2 class="text-2xl font-serif font-bold mb-2">Languages</h2>
+            <p class="text-muted-foreground">Language proficiency and communication skills</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {% for lang in languages %}
+            <div class="card p-4 text-center">
+                <div class="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
+                    <i data-lucide="globe" class="h-5 w-5 text-primary"></i>
+                </div>
+                <h3 class="font-bold">{{ lang.name }}</h3>
+                <p class="text-xs text-muted-foreground capitalize">{{ lang.get_proficiency_display }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Publications Section -->
+    {% if publications %}
+    <div class="container px-4 md:px-6 py-12 bg-background">
+        <div class="mb-8">
+            <h2 class="text-2xl font-serif font-bold mb-2">Publications</h2>
+            <p class="text-muted-foreground">Research papers and published works</p>
+        </div>
+
+        <div class="space-y-4">
+            {% for pub in publications %}
+            <div class="card p-6">
+                <div class="flex items-start gap-4">
+                    <div class="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-text" class="h-6 w-6 text-accent"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-lg">{{ pub.title }}</h3>
+                        <p class="text-sm text-muted-foreground">{{ pub.authors }}</p>
+                        <p class="text-sm text-primary font-medium mt-1">{{ pub.publication }} • {{ pub.year }}</p>
+                        {% if pub.description %}
+                        <p class="text-sm text-muted-foreground mt-2">{{ pub.description }}</p>
+                        {% endif %}
+                        <div class="flex gap-3 mt-2">
+                            {% if pub.url %}
+                            <a href="{{ pub.url }}" target="_blank" class="text-xs text-primary hover:underline">
+                                View Publication <i data-lucide="external-link" class="h-3 w-3 inline"></i>
+                            </a>
+                            {% endif %}
+                            {% if pub.doi %}
+                            <span class="text-xs text-muted-foreground">DOI: {{ pub.doi }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Awards Section -->
+    {% if awards %}
+    <div class="container px-4 md:px-6 py-12">
+        <div class="mb-8">
+            <h2 class="text-2xl font-serif font-bold mb-2">Awards & Honors</h2>
+            <p class="text-muted-foreground">Recognition and achievements</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for award in awards %}
+            <div class="card p-6">
+                <div class="flex items-start gap-4">
+                    <div class="h-12 w-12 rounded-full bg-yellow-500/10 flex items-center justify-center shrink-0">
+                        <i data-lucide="trophy" class="h-6 w-6 text-yellow-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold">{{ award.title }}</h3>
+                        <p class="text-sm text-primary font-medium">{{ award.issuer }}</p>
+                        <p class="text-xs text-muted-foreground mt-1">{{ award.year }}</p>
+                        {% if award.description %}
+                        <p class="text-sm text-muted-foreground mt-2">{{ award.description }}</p>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
             {% endfor %}

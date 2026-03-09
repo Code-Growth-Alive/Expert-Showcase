@@ -531,10 +531,13 @@ def expert_profile(request, oxid):
     # Get projects from database
     projects = expert.projects.all()
     
-    # Get CV components
+    # Get all CV components
     education = expert.education.all()
     certifications = expert.certifications.all()
     experiences = expert.experiences.all()
+    languages = expert.languages.all()
+    publications = expert.publications.all()
+    awards = expert.awards.all()
     
     return render(request, 'expert_profile.html', {
         'expert': expert,
@@ -542,6 +545,9 @@ def expert_profile(request, oxid):
         'education': education,
         'certifications': certifications,
         'experiences': experiences,
+        'languages': languages,
+        'publications': publications,
+        'awards': awards,
     })
 
 
