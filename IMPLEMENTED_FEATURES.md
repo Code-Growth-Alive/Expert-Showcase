@@ -54,8 +54,11 @@ A comprehensive platform for connecting urban planning experts with opportunitie
 | **Publications** | **Done** | Title, authors, journal, year, DOI, URL |
 | **Awards** | **Done** | Title, issuer, year, description |
 | **CV Generator** | **Done** | Interactive builder at `/cv-generator/` |
-| **PDF Export** | **Done** | Browser-based print-to-PDF |
+| **PDF Export** | **Done** | WeasyPrint HTML-to-PDF conversion |
+| **Browser Print** | **Done** | Alternative print-to-PDF via browser |
 | **CRUD Operations** | **Done** | Add/Delete for all sections |
+| **Bilingual Support** | **Done** | French labels in PDF export |
+| **Separated Sections** | **Done** | Distinct "Expériences Professionnelles" and "Projets Spécifiques" |
 
 ---
 
