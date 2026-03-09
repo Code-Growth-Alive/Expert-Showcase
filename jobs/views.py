@@ -431,8 +431,13 @@ def update_application_status(request, application_id):
         # Get the new status from POST data
         new_status = request.POST.get('status')
         
-        if new_status not in ['pending', 'reviewed', 'accepted', 'rejected']:
+        if new_status not in ['pending', 'reviewed', 'accepted', 'rejected', 'validated']:
             messages.error(request, 'Invalid status.')
+            return redirect('job_applicants', job_id=application.job.id)
+        
+        # Validation status can only be set if application is already accepted
+        if new_status == 'validated' and application.status != 'accepted':
+            messages.error(request, 'Application must be accepted before it can be validated.')
             return redirect('job_applicants', job_id=application.job.id)
         
         # Update status
@@ -446,7 +451,14 @@ def update_application_status(request, application_id):
             messages.success(
                 request, 
                 f'Application from {applicant_email} has been accepted. '
-                'The position will be automatically added to their work experience.'
+                'The expert can now contact you to coordinate. '
+                'Please validate the application after coordination.'
+            )
+        elif new_status == 'validated':
+            messages.success(
+                request,
+                f'Application from {applicant_email} has been validated. '
+                'The position will be finalized in their work experience.'
             )
         elif new_status == 'rejected':
             messages.info(request, f'Application from {applicant_email} has been rejected.')
