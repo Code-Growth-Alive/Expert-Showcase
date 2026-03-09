@@ -503,6 +503,17 @@ def dashboard(request):
             from jobs.models import JobApplication
             applications_count = JobApplication.objects.filter(applicant=user_obj).count()
             
+            # Get recent applications with status breakdown
+            recent_applications = JobApplication.objects.filter(
+                applicant=user_obj
+            ).select_related('job', 'job__posted_by').order_by('-created_at')[:10]
+            
+            # Application status counts
+            pending_count = JobApplication.objects.filter(applicant=user_obj, status='pending').count()
+            accepted_count = JobApplication.objects.filter(applicant=user_obj, status='accepted').count()
+            validated_count = JobApplication.objects.filter(applicant=user_obj, status='validated').count()
+            rejected_count = JobApplication.objects.filter(applicant=user_obj, status='rejected').count()
+            
             return render(request, 'dashboard.html', {
                 'projects': projects,
                 'education': education,
@@ -513,6 +524,11 @@ def dashboard(request):
                 'awards': awards,
                 'profile_views': expert.profile_views,
                 'applications_count': applications_count,
+                'recent_applications': recent_applications,
+                'pending_count': pending_count,
+                'accepted_count': accepted_count,
+                'validated_count': validated_count,
+                'rejected_count': rejected_count,
             })
             
     except User.DoesNotExist:

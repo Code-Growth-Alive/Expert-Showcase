@@ -53,6 +53,113 @@
         </div>
     </div>
 
+    <!-- Applications Section -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-serif font-bold">Recent Applications</h2>
+            <a href="{% url 'my_applications' %}" class="btn btn-outline text-sm">
+                <i data-lucide="list" class="mr-2 h-4 w-4"></i>
+                View All
+            </a>
+        </div>
+
+        <!-- Application Status Summary -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="card p-4">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs text-muted-foreground">Pending</span>
+                    <i data-lucide="clock" class="h-4 w-4 text-yellow-600"></i>
+                </div>
+                <p class="text-2xl font-bold">{{ pending_count|default:0 }}</p>
+            </div>
+            <div class="card p-4">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs text-muted-foreground">Accepted</span>
+                    <i data-lucide="check-circle" class="h-4 w-4 text-green-600"></i>
+                </div>
+                <p class="text-2xl font-bold">{{ accepted_count|default:0 }}</p>
+            </div>
+            <div class="card p-4">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs text-muted-foreground">Validated</span>
+                    <i data-lucide="shield-check" class="h-4 w-4 text-purple-600"></i>
+                </div>
+                <p class="text-2xl font-bold">{{ validated_count|default:0 }}</p>
+            </div>
+            <div class="card p-4">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs text-muted-foreground">Rejected</span>
+                    <i data-lucide="x-circle" class="h-4 w-4 text-red-600"></i>
+                </div>
+                <p class="text-2xl font-bold">{{ rejected_count|default:0 }}</p>
+            </div>
+        </div>
+
+        <!-- Recent Applications List -->
+        {% if recent_applications %}
+        <div class="space-y-3">
+            {% for app in recent_applications %}
+            <div class="card p-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex-1">
+                        <h4 class="font-bold mb-1">{{ app.job.title }}</h4>
+                        <p class="text-sm text-muted-foreground mb-2">
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="building" class="h-3 w-3"></i>
+                                {{ app.job.company_name }}
+                            </span>
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            Applied {{ app.created_at|date:"M d, Y" }}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        {% if app.status == 'pending' %}
+                        <span class="badge" style="background-color: #f59e0b; color: white;">
+                            <i data-lucide="clock" class="h-3 w-3 mr-1"></i>
+                            Pending
+                        </span>
+                        {% elif app.status == 'reviewed' %}
+                        <span class="badge" style="background-color: #3b82f6; color: white;">
+                            <i data-lucide="eye" class="h-3 w-3 mr-1"></i>
+                            Reviewed
+                        </span>
+                        {% elif app.status == 'accepted' %}
+                        <span class="badge" style="background-color: #10b981; color: white;">
+                            <i data-lucide="check-circle" class="h-3 w-3 mr-1"></i>
+                            Accepted
+                        </span>
+                        {% elif app.status == 'validated' %}
+                        <span class="badge" style="background-color: #8b5cf6; color: white;">
+                            <i data-lucide="shield-check" class="h-3 w-3 mr-1"></i>
+                            Validated
+                        </span>
+                        {% else %}
+                        <span class="badge" style="background-color: #ef4444; color: white;">
+                            <i data-lucide="x-circle" class="h-3 w-3 mr-1"></i>
+                            Rejected
+                        </span>
+                        {% endif %}
+                        
+                        {% if app.status == 'accepted' %}
+                        <a href="mailto:{{ app.job.posted_by.email }}" class="btn btn-sm btn-primary mt-2">
+                            <i data-lucide="mail" class="h-3 w-3 mr-1"></i>
+                            Contact
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card p-8 text-center">
+            <i data-lucide="send" class="h-12 w-12 text-muted-foreground mx-auto mb-3"></i>
+            <p class="text-muted-foreground">No applications yet. <a href="{% url 'job_board' %}" class="text-primary hover:underline">Browse jobs</a> to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+
     <!-- Projects List -->
     <div>
         <h2 class="text-2xl font-serif font-bold mb-6">Your Projects</h2>
