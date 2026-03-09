@@ -104,12 +104,6 @@
             color: #374151;
             line-height: 1.7;
         }
-        .cert-badge {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 10px;
-            text-align: center;
-            margin-top: 10px;
-        }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -125,9 +119,6 @@
         <h1>{{ expert.name }}</h1>
         <div class="subtitle">{{ expert.title|default:'Professional' }}</div>
         <div class="oxid">OXID: {{ expert.oxid }}</div>
-        <div class="cert-badge">
-            <strong>Certified by Urban Track AI</strong>
-        </div>
     </div>
 
     <!-- Contact Information -->
@@ -297,7 +288,6 @@
     <!-- Footer -->
     <div class="footer">
         <p><strong>Profil Vérifié:</strong> {{ expert.oxid }}</p>
-        <p><strong>Certifié par:</strong> Urban Track AI</p>
         <p><strong>Généré le:</strong> {{ today|date:"d F Y" }}</p>
         <p style="margin-top: 10px; font-size: 9pt; color: #6b7280;">
             Ce CV est vérifié numériquement et reconnu par les agences de développement internationales.
