@@ -217,13 +217,44 @@
     </div>
     {% endif %}
 
+    <!-- Education -->
+    {% if education %}
+    <div class="section">
+        <h2 class="section-title">Formation</h2>
+        {% for edu in education %}
+        <div class="entry">
+            <div class="entry-title">{{ edu.degree }}</div>
+            <div class="entry-org">{{ edu.institution }}</div>
+            <div class="entry-detail">{{ edu.year }}{% if edu.field_of_study %} | {{ edu.field_of_study }}{% endif %}</div>
+            {% if edu.description %}
+            <div class="entry-description">{{ edu.description }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Certifications -->
+    {% if certifications %}
+    <div class="section">
+        <h2 class="section-title">Certifications & Accréditations</h2>
+        {% for cert in certifications %}
+        <div class="entry">
+            <div class="entry-title">{{ cert.title }}</div>
+            <div class="entry-org">{{ cert.organization }}</div>
+            <div class="entry-detail">{{ cert.year }}{% if cert.credential_id %} | {{ cert.credential_id }}{% endif %}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <!-- Languages -->
     {% if languages %}
     <div class="section">
-        <h2 class="section-title">Languages</h2>
+        <h2 class="section-title">Langues</h2>
         {% for lang in languages %}
         <div class="entry">
-            <strong>{{ lang.name }}</strong> - {{ lang.proficiency }}
+            <strong>{{ lang.name }}</strong> - {{ lang.get_proficiency_display }}
         </div>
         {% endfor %}
     </div>
@@ -236,7 +267,11 @@
         {% for pub in publications %}
         <div class="entry">
             <div class="entry-title">{{ pub.title }}</div>
-            <div class="entry-detail">{{ pub.year }}{% if pub.publisher %} | {{ pub.publisher }}{% endif %}</div>
+            <div class="entry-detail">{{ pub.authors }}</div>
+            <div class="entry-detail">{{ pub.publication }} • {{ pub.year }}</div>
+            {% if pub.description %}
+            <div class="entry-description">{{ pub.description }}</div>
+            {% endif %}
         </div>
         {% endfor %}
     </div>
@@ -245,12 +280,15 @@
     <!-- Awards -->
     {% if awards %}
     <div class="section">
-        <h2 class="section-title">Awards & Recognition</h2>
+        <h2 class="section-title">Distinctions & Reconnaissances</h2>
         {% for award in awards %}
         <div class="entry">
             <div class="entry-title">{{ award.title }}</div>
-            <div class="entry-org">{{ award.organization }}</div>
+            <div class="entry-org">{{ award.issuer }}</div>
             <div class="entry-detail">{{ award.year }}</div>
+            {% if award.description %}
+            <div class="entry-description">{{ award.description }}</div>
+            {% endif %}
         </div>
         {% endfor %}
     </div>
