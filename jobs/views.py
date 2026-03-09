@@ -404,3 +404,60 @@ def my_applications(request):
         messages.error(request, 'User not found.')
         return redirect('login')
 
+
+@require_http_methods(["POST"])
+def update_application_status(request, application_id):
+    """
+    Update job application status (accept/reject).
+    Only the company that posted the job can update.
+    """
+    user = request.session.get('user')
+    if not user:
+        messages.warning(request, 'Please login to perform this action.')
+        return redirect('login')
+    
+    try:
+        from users.models import User
+        user_obj = User.objects.get(email=user.get('email'))
+        
+        # Get the application
+        application = get_object_or_404(JobApplication, id=application_id)
+        
+        # Verify the user is the one who posted the job
+        if application.job.posted_by != user_obj:
+            messages.error(request, 'You do not have permission to update this application.')
+            return redirect('job_board')
+        
+        # Get the new status from POST data
+        new_status = request.POST.get('status')
+        
+        if new_status not in ['pending', 'reviewed', 'accepted', 'rejected']:
+            messages.error(request, 'Invalid status.')
+            return redirect('job_applicants', job_id=application.job.id)
+        
+        # Update status
+        old_status = application.status
+        application.status = new_status
+        application.save()
+        
+        # Provide feedback
+        applicant_email = application.applicant.email
+        if new_status == 'accepted':
+            messages.success(
+                request, 
+                f'Application from {applicant_email} has been accepted. '
+                'The position will be automatically added to their work experience.'
+            )
+        elif new_status == 'rejected':
+            messages.info(request, f'Application from {applicant_email} has been rejected.')
+        elif new_status == 'reviewed':
+            messages.info(request, f'Application from {applicant_email} marked as reviewed.')
+        else:
+            messages.info(request, f'Application status updated to {new_status}.')
+        
+        return redirect('job_applicants', job_id=application.job.id)
+        
+    except User.DoesNotExist:
+        messages.error(request, 'User not found.')
+        return redirect('login')
+

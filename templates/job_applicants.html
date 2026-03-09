@@ -142,14 +142,32 @@
                         </a>
                         
                         {% if data.application.status == 'pending' %}
-                        <button class="btn btn-primary text-sm">
-                            <i data-lucide="check" class="mr-2 h-4 w-4"></i>
-                            Accept
-                        </button>
-                        <button class="btn btn-outline text-sm">
-                            <i data-lucide="x" class="mr-2 h-4 w-4"></i>
-                            Reject
-                        </button>
+                        <form method="post" action="{% url 'update_application_status' data.application.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="accepted">
+                            <button type="submit" class="btn btn-primary text-sm w-full">
+                                <i data-lucide="check" class="mr-2 h-4 w-4"></i>
+                                Accept
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'update_application_status' data.application.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="rejected">
+                            <button type="submit" class="btn btn-outline text-sm w-full">
+                                <i data-lucide="x" class="mr-2 h-4 w-4"></i>
+                                Reject
+                            </button>
+                        </form>
+                        {% elif data.application.status == 'accepted' %}
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-800 text-center">
+                            <i data-lucide="check-circle" class="inline h-4 w-4 mr-1"></i>
+                            Accepted
+                        </div>
+                        {% elif data.application.status == 'rejected' %}
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-800 text-center">
+                            <i data-lucide="x-circle" class="inline h-4 w-4 mr-1"></i>
+                            Rejected
+                        </div>
                         {% endif %}
                         
                         <a href="mailto:{{ data.application.applicant.email }}" class="btn btn-ghost text-sm">

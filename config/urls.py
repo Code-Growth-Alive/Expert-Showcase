@@ -79,6 +79,7 @@ urlpatterns = [
     path("jobs/<int:job_id>/applicants/", job_views.job_applicants, name="job_applicants"),
     path("jobs/<int:job_id>/update-status/", job_views.update_job_status, name="update_job_status"),
     path("jobs/<int:job_id>/delete/", job_views.delete_job, name="delete_job"),
+    path("applications/<int:application_id>/update-status/", job_views.update_application_status, name="update_application_status"),
     path("my-jobs/", job_views.my_jobs, name="my_jobs"),
     path("my-applications/", job_views.my_applications, name="my_applications"),
     
