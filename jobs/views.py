@@ -341,7 +341,22 @@ def apply_job(request, job_id):
     try:
         from users.models import User
         user_obj = User.objects.get(email=user.get('email'))
-        job = get_object_or_404(JobPost, id=job_id, status='open')
+        
+        # Get job - check if it exists first
+        try:
+            job = JobPost.objects.get(id=job_id)
+        except JobPost.DoesNotExist:
+            messages.error(request, 'Job opportunity not found.')
+            return redirect('job_board')
+        
+        # Check if job is still open for applications
+        if job.status != 'open':
+            messages.warning(
+                request, 
+                'This opportunity is no longer accepting applications. '
+                'The position has been filled or closed.'
+            )
+            return redirect('job_detail', job_id=job_id)
         
         # Check if already applied
         if JobApplication.objects.filter(job=job, applicant=user_obj).exists():
