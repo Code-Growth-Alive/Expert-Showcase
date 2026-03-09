@@ -632,50 +632,60 @@ def cv_generator(request, oxid=None):
     })
 
 
-def download_cv_pdf(request):
+def download_cv_pdf(request, oxid=None):
     """Generate and download CV as PDF using WeasyPrint"""
     user = request.session.get('user')
     if not user:
         return redirect('login')
     
-    # Get or create Expert profile (same logic as cv_generator)
+    # Get Expert profile - if oxid provided, use that expert, otherwise use logged-in user's expert
     expert = None
-    try:
-        user_obj = User.objects.get(email=user.get('email'))
-        
+    
+    if oxid:
+        # Download CV for specific expert by OXID
         try:
-            expert = Expert.objects.get(user=user_obj)
+            expert = Expert.objects.get(oxid=oxid)
         except Expert.DoesNotExist:
-            # Check if expert exists by OXID
-            oxid = user.get('oxid')
-            if oxid:
-                try:
-                    expert = Expert.objects.get(oxid=oxid)
-                    if not expert.user:
-                        expert.user = user_obj
-                        expert.save()
-                except Expert.DoesNotExist:
-                    pass
+            messages.error(request, f'Expert with OXID {oxid} not found')
+            return redirect('cv_generator')
+    else:
+        # Download CV for logged-in user
+        try:
+            user_obj = User.objects.get(email=user.get('email'))
             
-            # Create new expert if still not found
-            if not expert:
-                expert_data = {
-                    'user': user_obj,
-                    'name': user.get('name', 'Expert'),
-                    'title': user.get('title', 'Professional'),
-                    'email': user.get('email'),
-                    'bio': user.get('bio', ''),
-                    'location': user.get('location', ''),
-                    'skills': user.get('skills', []),
-                    'certification_status': 'certified'
-                }
-                # Only include oxid if it exists (let default generate if not)
-                if oxid:
-                    expert_data['oxid'] = oxid
-                expert = Expert.objects.create(**expert_data)
-    except User.DoesNotExist:
-        messages.error(request, 'User account not found')
-        return redirect('login')
+            try:
+                expert = Expert.objects.get(user=user_obj)
+            except Expert.DoesNotExist:
+                # Check if expert exists by OXID
+                user_oxid = user.get('oxid')
+                if user_oxid:
+                    try:
+                        expert = Expert.objects.get(oxid=user_oxid)
+                        if not expert.user:
+                            expert.user = user_obj
+                            expert.save()
+                    except Expert.DoesNotExist:
+                        pass
+                
+                # Create new expert if still not found
+                if not expert:
+                    expert_data = {
+                        'user': user_obj,
+                        'name': user.get('name', 'Expert'),
+                        'title': user.get('title', 'Professional'),
+                        'email': user.get('email'),
+                        'bio': user.get('bio', ''),
+                        'location': user.get('location', ''),
+                        'skills': user.get('skills', []),
+                        'certification_status': 'certified'
+                    }
+                    # Only include oxid if it exists (let default generate if not)
+                    if user_oxid:
+                        expert_data['oxid'] = user_oxid
+                    expert = Expert.objects.create(**expert_data)
+        except User.DoesNotExist:
+            messages.error(request, 'User account not found')
+            return redirect('login')
     
     # Get CV components from database
     cv_data = {

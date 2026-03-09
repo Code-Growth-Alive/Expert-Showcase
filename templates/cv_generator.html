@@ -55,7 +55,7 @@
             <p class="text-muted-foreground mt-1">Build your professional CV with verifiable credentials.</p>
         </div>
         <div class="flex gap-3">
-            <a href="{% url 'download_cv_pdf' %}" class="btn btn-primary">
+            <a href="{% if expert %}{% url 'download_cv_pdf_with_oxid' expert.oxid %}{% else %}{% url 'download_cv_pdf' %}{% endif %}" class="btn btn-primary">
                 <i data-lucide="download" class="mr-2 h-4 w-4"></i>
                 Download PDF
             </a>
