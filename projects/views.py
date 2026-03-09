@@ -571,25 +571,34 @@ def cv_generator(request, oxid=None):
             try:
                 expert = Expert.objects.get(user=user_obj)
             except Expert.DoesNotExist:
-                try:
-                    expert = Expert.objects.get(oxid=user.get('oxid'))
-                    # Associate with user if found
-                    if not expert.user:
-                        expert.user = user_obj
-                        expert.save()
-                except Expert.DoesNotExist:
-                    # Create new Expert profile
-                    expert = Expert.objects.create(
-                        user=user_obj,
-                        oxid=user.get('oxid'),
-                        name=user.get('name'),
-                        title=user.get('title', 'Professional'),
-                        email=user.get('email'),
-                        bio=user.get('bio', ''),
-                        location=user.get('location', ''),
-                        skills=user.get('skills', []),
-                        certification_status='certified'
-                    )
+                # Check if expert exists by OXID
+                user_oxid = user.get('oxid')
+                if user_oxid:
+                    try:
+                        expert = Expert.objects.get(oxid=user_oxid)
+                        # Associate with user if found
+                        if not expert.user:
+                            expert.user = user_obj
+                            expert.save()
+                    except Expert.DoesNotExist:
+                        pass
+                
+                # Create new Expert profile if not found
+                if not expert:
+                    expert_data = {
+                        'user': user_obj,
+                        'name': user.get('name', 'Expert'),
+                        'title': user.get('title', 'Professional'),
+                        'email': user.get('email'),
+                        'bio': user.get('bio', ''),
+                        'location': user.get('location', ''),
+                        'skills': user.get('skills', []),
+                        'certification_status': 'certified'
+                    }
+                    # Only include oxid if it exists (let default generate if not)
+                    if user_oxid:
+                        expert_data['oxid'] = user_oxid
+                    expert = Expert.objects.create(**expert_data)
         except User.DoesNotExist:
             messages.error(request, 'User account not found')
             return redirect('login')
@@ -637,23 +646,33 @@ def download_cv_pdf(request):
         try:
             expert = Expert.objects.get(user=user_obj)
         except Expert.DoesNotExist:
-            try:
-                expert = Expert.objects.get(oxid=user.get('oxid'))
-                if not expert.user:
-                    expert.user = user_obj
-                    expert.save()
-            except Expert.DoesNotExist:
-                expert = Expert.objects.create(
-                    user=user_obj,
-                    oxid=user.get('oxid'),
-                    name=user.get('name'),
-                    title=user.get('title', 'Professional'),
-                    email=user.get('email'),
-                    bio=user.get('bio', ''),
-                    location=user.get('location', ''),
-                    skills=user.get('skills', []),
-                    certification_status='certified'
-                )
+            # Check if expert exists by OXID
+            oxid = user.get('oxid')
+            if oxid:
+                try:
+                    expert = Expert.objects.get(oxid=oxid)
+                    if not expert.user:
+                        expert.user = user_obj
+                        expert.save()
+                except Expert.DoesNotExist:
+                    pass
+            
+            # Create new expert if still not found
+            if not expert:
+                expert_data = {
+                    'user': user_obj,
+                    'name': user.get('name', 'Expert'),
+                    'title': user.get('title', 'Professional'),
+                    'email': user.get('email'),
+                    'bio': user.get('bio', ''),
+                    'location': user.get('location', ''),
+                    'skills': user.get('skills', []),
+                    'certification_status': 'certified'
+                }
+                # Only include oxid if it exists (let default generate if not)
+                if oxid:
+                    expert_data['oxid'] = oxid
+                expert = Expert.objects.create(**expert_data)
     except User.DoesNotExist:
         messages.error(request, 'User account not found')
         return redirect('login')

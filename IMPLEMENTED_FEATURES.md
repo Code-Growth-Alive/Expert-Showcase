@@ -48,7 +48,9 @@ A comprehensive platform for connecting urban planning experts with opportunitie
 | Component | Status | Features |
 |-----------|--------|----------|
 | **Education** | **Done** | Degree, institution, field of study, year, description |
-| **Experience** | **Done** | Title, company, location, dates, current position flag |
+| **Experience** | **Done** | Title, company, location, dates, current position flag, platform tracking |
+| **Auto-Experience** | **Done** | Automatically added when job application accepted |
+| **Platform Distinction** | **Done** | Experiences marked with `from_platform` flag |
 | **Certifications** | **Done** | Title, organization, credential ID/URL |
 | **Languages** | **Done** | 5 proficiency levels (native to elementary) |
 | **Publications** | **Done** | Title, authors, journal, year, DOI, URL |
@@ -104,11 +106,14 @@ A comprehensive platform for connecting urban planning experts with opportunitie
 | Apply to Jobs | **Done** | Experts can apply at `/jobs/{id}/apply/` |
 | Cover Letter | **Done** | Optional cover letter submission |
 | Application Status | **Done** | Pending/Reviewed/Accepted/Rejected |
+| Accept/Reject Actions | **Done** | Companies can accept or reject applications |
+| Auto-Experience Creation | **Done** | Accepted jobs automatically added to work experience |
 | My Applications | **Done** | Expert's application history at `/my-applications/` |
 | View Applicants | **Done** | Companies view applicants at `/jobs/{id}/applicants/` |
 | Application Counter | **Done** | Real-time applicant count |
 | Duplicate Prevention | **Done** | Unique constraint on job+applicant |
 | Expert Profiles | **Done** | Link to applicant profiles |
+| Signal Integration | **Done** | Django signals for automatic experience updates |
 
 ---
 
@@ -196,6 +201,7 @@ A comprehensive platform for connecting urban planning experts with opportunitie
 - **Done** Session management
 - **Done** Message framework
 - **Done** CSRF protection
+- **Done** Django signals (post_save for auto-experience)
 - **Done** Query optimization (select_related, prefetch_related)
 - **Done** Timestamp tracking (auto_now, auto_now_add)
 - **Done** Custom context processors
@@ -209,7 +215,7 @@ Expert-Showcase/
 ├── users/               # User management
 ├── experts/             # Expert profiles & CV
 ├── projects/            # Portfolio projects
-├── jobs/                # Job postings & applications
+├── jobs/                # Job postings & applications (includes signals.py)
 ├── templates/           # HTML templates
 ├── static/              # CSS, JS, images
 ├── media/               # User uploads
@@ -372,7 +378,8 @@ def search_experts(query, skills, location, availability):
 Expert → Browse Jobs → View Job Detail → See Match Score →
 Apply with Cover Letter → JobApplication Created →
 Applicant Count Updated → Company Notified →
-Company Reviews Applicants → Update Status
+Company Reviews Applicants → Accept/Reject Decision →
+If Accepted → Signal Triggered → Automatic Experience Added to CV
 ```
 
 ### Expert Matching Flow
