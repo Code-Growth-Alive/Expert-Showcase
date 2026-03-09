@@ -91,6 +91,11 @@
                                         <i data-lucide="check-circle" class="h-3 w-3 mr-1"></i>
                                         Accepted
                                     </span>
+                                    {% elif data.application.status == 'validated' %}
+                                    <span class="badge" style="background-color: #8b5cf6; color: white;">
+                                        <i data-lucide="shield-check" class="h-3 w-3 mr-1"></i>
+                                        Validated
+                                    </span>
                                     {% else %}
                                     <span class="badge" style="background-color: #ef4444; color: white;">
                                         <i data-lucide="x-circle" class="h-3 w-3 mr-1"></i>
@@ -159,9 +164,22 @@
                             </button>
                         </form>
                         {% elif data.application.status == 'accepted' %}
-                        <div class="bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-800 text-center">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-800 text-center mb-2">
                             <i data-lucide="check-circle" class="inline h-4 w-4 mr-1"></i>
                             Accepted
+                        </div>
+                        <form method="post" action="{% url 'update_application_status' data.application.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="validated">
+                            <button type="submit" class="btn btn-primary text-sm w-full">
+                                <i data-lucide="shield-check" class="mr-2 h-4 w-4"></i>
+                                Validate
+                            </button>
+                        </form>
+                        {% elif data.application.status == 'validated' %}
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-2 text-sm text-purple-800 text-center">
+                            <i data-lucide="shield-check" class="inline h-4 w-4 mr-1"></i>
+                            Validated
                         </div>
                         {% elif data.application.status == 'rejected' %}
                         <div class="bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-800 text-center">
