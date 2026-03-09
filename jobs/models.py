@@ -95,7 +95,8 @@ class JobApplication(models.Model):
             ('pending', 'Pending'),
             ('reviewed', 'Reviewed'),
             ('accepted', 'Accepted'),
-            ('rejected', 'Rejected')
+            ('rejected', 'Rejected'),
+            ('validated', 'Validated')
         ],
         default='pending'
     )
