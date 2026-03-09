@@ -3,7 +3,7 @@
 **Project**: Expert Showcase Platform  
 **Date**: February 24, 2026  
 **Status**: **Done** Fully Functional  
-**Technology Stack**: Django 5.2, SQLite, REST Framework, Bootstrap
+**Technology Stack**: Django 5.2, SQLite, Bootstrap
 
 ---
 
@@ -184,7 +184,6 @@ A comprehensive platform for connecting urban planning experts with opportunitie
 ### Core Technologies
 - **Framework**: Django 5.2
 - **Database**: SQLite3
-- **API**: Django REST Framework
 - **Frontend**: Bootstrap (via templates)
 - **Avatar**: Dicebear API integration
 - **Authentication**: Session-based
@@ -202,7 +201,6 @@ A comprehensive platform for connecting urban planning experts with opportunitie
 - **Done** Custom context processors
 - **Done** URL naming conventions
 - **Done** HTTP method restrictions
-- **Done** CORS middleware
 
 ### Project Structure
 ```
@@ -227,7 +225,7 @@ Expert-Showcase/
 | **Total Features** | 150+ |
 | **Models** | 13 |
 | **View Functions** | 30+ |
-| **API Endpoints** | 4 |
+| **Templates** | 22 |
 | **Templates** | 22 |
 | **Admin Panels** | 13 |
 | **Management Commands** | 2 |
@@ -306,7 +304,6 @@ def search_experts(query, skills, location, availability):
 - Expert matching and search
 - Role-based dashboards
 - Admin panel
-- REST API
 - All database models
 - Management commands
 - 22 complete templates
@@ -315,7 +312,6 @@ def search_experts(query, skills, location, availability):
 - Auto-certification on registration
 - Default password handling
 - Sample data generation
-- CORS allow all (development)
 
 ---
 
