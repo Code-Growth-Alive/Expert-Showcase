@@ -117,6 +117,7 @@ class Experience(models.Model):
     end_date = models.CharField(max_length=20, blank=True)  # Empty means current
     description = models.TextField(blank=True)
     is_current = models.BooleanField(default=False)
+    from_platform = models.BooleanField(default=False, help_text="Added automatically from accepted job application")
     
     class Meta:
         db_table = 'experts_experience'

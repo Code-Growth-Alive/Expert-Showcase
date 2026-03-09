@@ -62,5 +62,6 @@ def create_experience_on_acceptance(sender, instance, created, **kwargs):
         start_date=start_date,
         end_date="",  # Empty means current position
         description=description,
-        is_current=True
+        is_current=True,
+        from_platform=True  # Mark this as coming from the platform
     )
