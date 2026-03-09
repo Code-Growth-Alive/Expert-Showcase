@@ -173,12 +173,15 @@
     <!-- Experience -->
     {% if experiences %}
     <div class="section">
-        <h2 class="section-title">Professional Experience</h2>
+        <h2 class="section-title">Expériences Professionnelles</h2>
         {% for exp in experiences %}
         <div class="entry">
             <div class="entry-title">{{ exp.title }}</div>
             <div class="entry-org">{{ exp.company }}</div>
-            <div class="entry-detail">{{ exp.year }}</div>
+            <div class="entry-detail">
+                {{ exp.start_date }}{% if exp.end_date and not exp.is_current %} - {{ exp.end_date }}{% elif exp.is_current %} - Présent{% endif %}
+                {% if exp.location %} | {{ exp.location }}{% endif %}
+            </div>
             {% if exp.description %}
             <div class="entry-description">{{ exp.description }}</div>
             {% endif %}
@@ -187,47 +190,27 @@
     </div>
     {% endif %}
 
-    <!-- Education -->
-    {% if education %}
-    <div class="section">
-        <h2 class="section-title">Education</h2>
-        {% for edu in education %}
-        <div class="entry">
-            <div class="entry-title">{{ edu.degree }}</div>
-            <div class="entry-org">{{ edu.institution }}</div>
-            <div class="entry-detail">{{ edu.year }}{% if edu.field_of_study %} | {{ edu.field_of_study }}{% endif %}</div>
-            {% if edu.description %}
-            <div class="entry-description">{{ edu.description }}</div>
-            {% endif %}
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- Certifications -->
-    {% if certifications %}
-    <div class="section">
-        <h2 class="section-title">Certifications & Accreditations</h2>
-        {% for cert in certifications %}
-        <div class="entry">
-            <div class="entry-title">{{ cert.title }}</div>
-            <div class="entry-org">{{ cert.organization }}</div>
-            <div class="entry-detail">{{ cert.year }}{% if cert.credential_id %} | {{ cert.credential_id }}{% endif %}</div>
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- Projects -->
+    <!-- Specific Projects (from this system) -->
     {% if projects %}
     <div class="section">
-        <h2 class="section-title">Notable Projects</h2>
+        <h2 class="section-title">Projets Spécifiques</h2>
+        <p style="font-size: 10pt; color: #6b7280; margin-bottom: 15px; font-style: italic;">
+            Projets réalisés et certifiés dans le système Urban Track AI
+        </p>
         {% for project in projects %}
         <div class="entry">
             <div class="entry-title">{{ project.title }}</div>
-            <div class="entry-detail">{{ project.date }} | {{ project.category }}</div>
+            <div class="entry-org">{{ project.category }}</div>
+            <div class="entry-detail">{{ project.date }}</div>
             {% if project.description %}
             <div class="entry-description">{{ project.description }}</div>
+            {% endif %}
+            {% if project.skills %}
+            <div style="margin-top: 8px;">
+                {% for skill in project.skills %}
+                <span class="skill-item">{{ skill }}</span>
+                {% endfor %}
+            </div>
             {% endif %}
         </div>
         {% endfor %}

@@ -7,8 +7,8 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.db.models import Q
 from datetime import datetime
-# from xhtml2pdf import pisa  # Temporarily disabled - use browser print instead
-# from io import BytesIO
+from weasyprint import HTML, CSS
+from weasyprint.text.fonts import FontConfiguration
 import tempfile
 
 # Import models from correct apps
@@ -624,22 +624,12 @@ def cv_generator(request, oxid=None):
 
 
 def download_cv_pdf(request):
-    """Generate and download CV as PDF - TEMPORARILY DISABLED"""
-    # Functionality temporarily disabled due to PDF library installation issues
-    # Users should use browser's Print to PDF feature instead
-    messages.info(request, 'Please use the "Save as PDF" button on the CV page to print your CV using your browser.')
-    return redirect('cv_generator')
-
-# Original implementation commented out - uncomment when PDF library is properly installed
-"""
-def download_cv_pdf_original(request):
-    '''Generate and download CV as PDF'''
+    """Generate and download CV as PDF using WeasyPrint"""
     user = request.session.get('user')
     if not user:
         return redirect('login')
     
     # Get or create Expert profile (same logic as cv_generator)
-    from users.models import User
     expert = None
     try:
         user_obj = User.objects.get(email=user.get('email'))
@@ -698,20 +688,16 @@ def download_cv_pdf_original(request):
         **cv_data,
     })
     
-    # Generate PDF with xhtml2pdf (no system dependencies required)
+    # Generate PDF with WeasyPrint
     try:
-        # Create a BytesIO buffer to receive PDF data
-        result = BytesIO()
+        # Configure fonts
+        font_config = FontConfiguration()
         
-        # Convert HTML to PDF
-        pdf = pisa.pisaDocument(BytesIO(html_string.encode('utf-8')), result)
+        # Create HTML object from string
+        html = HTML(string=html_string)
         
-        if pdf.err:
-            raise Exception('Error generating PDF')
-        
-        # Get the PDF content
-        pdf_content = result.getvalue()
-        result.close()
+        # Generate PDF
+        pdf_content = html.write_pdf(font_config=font_config)
         
         # Create response
         expert_name = expert.name if expert else user.get('name', 'Expert')
@@ -721,9 +707,8 @@ def download_cv_pdf_original(request):
         return response
         
     except Exception as e:
-        messages.warning(request, f'PDF generation failed: {str(e)}. Please use your browser\'s Print to PDF feature (Ctrl+P or Cmd+P).')
+        messages.error(request, f'PDF generation failed: {str(e)}. Please try again or use the browser\'s Print to PDF feature.')
         return redirect('cv_generator')
-"""
 
 
 def job_board(request):
