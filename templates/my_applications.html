@@ -61,6 +61,11 @@
                                     <i data-lucide="check-circle" class="h-3 w-3 mr-1"></i>
                                     Accepted
                                 </span>
+                                {% elif app.status == 'validated' %}
+                                <span class="badge" style="background-color: #8b5cf6; color: white;">
+                                    <i data-lucide="shield-check" class="h-3 w-3 mr-1"></i>
+                                    Validated
+                                </span>
                                 {% else %}
                                 <span class="badge" style="background-color: #ef4444; color: white;">
                                     <i data-lucide="x-circle" class="h-3 w-3 mr-1"></i>
@@ -120,13 +125,30 @@
                         </a>
                         
                         {% if app.status == 'accepted' %}
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-2 text-sm">
+                            <p class="text-green-800 font-medium mb-1">
+                                <i data-lucide="check-circle" class="h-4 w-4 inline mr-1"></i>
+                                Application Accepted!
+                            </p>
+                            <p class="text-green-700 text-xs">
+                                Contact the employer to coordinate the details. They will validate your application after coordination.
+                            </p>
+                        </div>
                         <a href="mailto:{{ app.job.posted_by.email }}" class="btn btn-primary text-sm">
                             <i data-lucide="mail" class="mr-2 h-4 w-4"></i>
                             Contact Employer
                         </a>
-                        {% endif %}
-                        
-                        {% if app.status == 'pending' and app.job.status == 'open' %}
+                        {% elif app.status == 'validated' %}
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm">
+                            <p class="text-purple-800 font-medium mb-1">
+                                <i data-lucide="shield-check" class="h-4 w-4 inline mr-1"></i>
+                                Application Validated!
+                            </p>
+                            <p class="text-purple-700 text-xs">
+                                This position has been confirmed and added to your work experience.
+                            </p>
+                        </div>
+                        {% elif app.status == 'pending' and app.job.status == 'open' %}
                         <button class="btn btn-ghost text-sm text-muted-foreground">
                             <i data-lucide="clock" class="mr-2 h-4 w-4"></i>
                             Awaiting Response
