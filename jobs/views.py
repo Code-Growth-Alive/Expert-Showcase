@@ -445,6 +445,46 @@ def update_application_status(request, application_id):
         application.status = new_status
         application.save()
         
+        # Handle validation: close job and reject other applications
+        if new_status == 'validated':
+            job = application.job
+            
+            # Set job status to in_progress (position filled)
+            job.status = 'in_progress'
+            job.save()
+            
+            # Reject all other pending/reviewed applications for this job
+            other_applications = JobApplication.objects.filter(
+                job=job
+            ).exclude(
+                id=application.id
+            ).exclude(
+                status__in=['rejected', 'validated']
+            )
+            
+            rejected_count = other_applications.count()
+            other_applications.update(status='rejected')
+            
+            # Ensure the expert's experience is marked as current
+            try:
+                from experts.models import Expert, Experience
+                expert = Expert.objects.get(user=application.applicant)
+                
+                # Find the experience created for this job application
+                experience = Experience.objects.filter(
+                    expert=expert,
+                    title=job.title,
+                    company=job.company_name,
+                    description__contains=f"Application ID: {application.id}"
+                ).first()
+                
+                if experience:
+                    experience.is_current = True
+                    experience.end_date = ""  # Current position
+                    experience.save()
+            except (Expert.DoesNotExist, Experience.DoesNotExist):
+                pass  # Experience will be handled by signal
+        
         # Provide feedback
         applicant_email = application.applicant.email
         if new_status == 'accepted':
@@ -458,7 +498,8 @@ def update_application_status(request, application_id):
             messages.success(
                 request,
                 f'Application from {applicant_email} has been validated. '
-                'The position will be finalized in their work experience.'
+                'The position is now active in their work experience. '
+                f'The job has been closed and {rejected_count} other application(s) have been rejected.'
             )
         elif new_status == 'rejected':
             messages.info(request, f'Application from {applicant_email} has been rejected.')
