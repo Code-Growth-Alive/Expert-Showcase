@@ -55,9 +55,13 @@
             <p class="text-muted-foreground mt-1">Build your professional CV with verifiable credentials.</p>
         </div>
         <div class="flex gap-3">
-            <button onclick="window.print()" class="btn btn-primary">
+            <a href="{% url 'download_cv_pdf' %}" class="btn btn-primary">
+                <i data-lucide="download" class="mr-2 h-4 w-4"></i>
+                Download PDF
+            </a>
+            <button onclick="window.print()" class="btn btn-outline">
                 <i data-lucide="printer" class="mr-2 h-4 w-4"></i>
-                Save as PDF
+                Print
             </button>
             <a href="{% url 'expert_dashboard' %}" class="btn btn-outline">
                 <i data-lucide="arrow-left" class="mr-2 h-4 w-4"></i>
@@ -72,11 +76,10 @@
             <div class="flex items-start gap-3">
                 <i data-lucide="info" class="h-5 w-5 text-blue-600 mt-0.5"></i>
                 <div>
-                    <p class="font-medium text-blue-900 mb-1">💡 How to save your CV as PDF:</p>
+                    <p class="font-medium text-blue-900 mb-1">💡 Comment obtenir votre CV en PDF:</p>
                     <ul class="text-blue-700 space-y-1 list-disc list-inside">
-                        <li>Click the "Save as PDF" button above or press <kbd class="px-2 py-1 bg-white border rounded">Ctrl+P</kbd> (Windows/Linux) or <kbd class="px-2 py-1 bg-white border rounded">Cmd+P</kbd> (Mac)</li>
-                        <li>In the print dialog, select "Save as PDF" or "Microsoft Print to PDF" as the destination</li>
-                        <li>Click "Save" and choose where to save your CV on your computer</li>
+                        <li><strong>Méthode recommandée:</strong> Cliquez sur le bouton "Download PDF" ci-dessus pour télécharger directement votre CV</li>
+                        <li><strong>Alternative:</strong> Cliquez sur "Print" ou appuyez sur <kbd class="px-2 py-1 bg-white border rounded">Ctrl+P</kbd> pour utiliser l'impression du navigateur</li>
                     </ul>
                 </div>
             </div>
