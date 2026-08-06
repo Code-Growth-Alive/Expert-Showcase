@@ -1,0 +1,599 @@
+% =====================================================================
+%  Urban Track AI  |  Expert Showcase Platform
+%  Client presentation - built with Beamer (metropolis) + XeLaTeX
+% =====================================================================
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{pifont}
+\usepackage{booktabs}
+\usepackage{array}
+
+\tcbset{before skip=0pt, after skip=0pt}
+
+% ---------------------------------------------------------------------
+% Fonts
+% ---------------------------------------------------------------------
+\setsansfont{Lato}
+\setmonofont{DejaVu Sans Mono}
+
+% ---------------------------------------------------------------------
+% Palette - "Urban" identity
+% ---------------------------------------------------------------------
+\definecolor{utnavy}{HTML}{16324F}
+\definecolor{utteal}{HTML}{0F766E}
+\definecolor{utamber}{HTML}{D97706}
+\definecolor{utgreen}{HTML}{15803D}
+\definecolor{utred}{HTML}{B91C1C}
+\definecolor{utgray}{HTML}{5B6B7C}
+\definecolor{utlight}{HTML}{F1F5F9}
+\definecolor{utcream}{HTML}{FDF6EC}
+
+\usetheme{metropolis}
+
+% Metropolis palette override
+\setbeamercolor{palette primary}{bg=utnavy, fg=white}
+\setbeamercolor{palette secondary}{bg=utteal, fg=white}
+\setbeamercolor{title separator}{fg=utteal}
+\setbeamercolor{progress bar}{fg=utamber}
+\setbeamercolor{frametitle}{bg=utnavy, fg=white}
+\setbeamercolor{section title}{bg=utnavy, fg=white}
+\setbeamercolor{normal text}{fg=utnavy}
+\setbeamercolor{structure}{fg=utteal}
+\setbeamercolor{block title}{fg=white, bg=utnavy}
+\setbeamercolor{block body}{fg=utnavy, bg=utlight}
+\setbeamercolor{block title alerted}{fg=white, bg=utred}
+\setbeamercolor{block body alerted}{fg=utnavy, bg=utlight}
+\setbeamercolor{block title example}{fg=white, bg=utteal}
+\setbeamercolor{block body example}{fg=utnavy, bg=utlight}
+
+\metroset{block=fill, sectionpage=none, numbering=fraction}
+
+% ---------------------------------------------------------------------
+% Helper commands
+% ---------------------------------------------------------------------
+\newcommand{\chip}[2]{%
+  \tikz[baseline=-0.6ex]{\node[rounded corners=2pt, inner sep=2.5pt, fill=#1, text=white,
+    font=\scriptsize\bfseries]{#2};}%
+}
+
+\newcommand{\done}{\chip{utgreen}{DONE}}
+\newcommand{\partialc}{\chip{utamber}{PARTIAL}}
+\newcommand{\togo}{\chip{utred}{NEXT}}
+\newcommand{\live}{\chip{utteal}{LIVE}}
+\newcommand{\reactcont}{\chip{utamber}{REACT}}
+
+\newcommand{\keypoint}[1]{%
+  \begin{tcolorbox}[enhanced, colback=utlight, colframe=utteal,
+    boxrule=0pt, leftrule=3pt, arc=2pt, boxsep=4pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+    \color{utnavy}#1
+  \end{tcolorbox}%
+}
+
+\newcommand{\cstat}[3]{%
+  \begin{tabular}{@{}p{2.05cm}@{}}
+    \centering{\fontsize{24}{26}\selectfont\color{#2}\textbf{#1}}\\[2pt]
+    \centering{\scriptsize\color{utgray}#3}
+  \end{tabular}%
+}
+
+\newcommand{\shotscreen}[3][0.40\paperheight]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=utnavy!70, boxrule=0.8pt,
+    arc=3pt, before skip=0pt, after skip=0pt, boxsep=4pt, width=\linewidth]
+    \includegraphics[width=\linewidth,height=#1,keepaspectratio]{img/#2}
+  \end{tcolorbox}%
+  {\centering\scriptsize\color{utgray}#3\par}%
+}
+
+\setlength{\leftmargini}{0pt}
+\setlength{\parskip}{4pt}
+
+% =====================================================================
+\title{Urban Track AI}
+\subtitle{Expert Showcase Platform --- A trusted, AI-powered ecosystem that connects urban experts with the right opportunities}
+\date{August 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+% 1. TITLE
+% ---------------------------------------------------------------------
+{
+\setbeamercolor{background canvas}{bg=utnavy}
+\begin{frame}[plain]
+  \centering
+  \vspace*{0.55cm}
+  {\color{utamber}\footnotesize\bfseries URBAN TRACK AI SYSTEM}\\[6pt]
+  {\color{white}\Huge\bfseries Expert Showcase Platform}\\[12pt]
+  {\color{utlight}\large A trusted, AI-powered ecosystem that connects\\[2pt]
+  urban experts with the right opportunities}\\[22pt]
+  \begin{tcolorbox}[enhanced, colback=utteal, colframe=utteal,
+    boxrule=0pt, arc=4pt, width=0.62\textwidth, center, boxsep=8pt]
+    \color{white}\small\bfseries Client Presentation --- August 2026
+  \end{tcolorbox}
+  \vspace{0.35cm}
+  {\color{utlight}\footnotesize Developed with Python (Django) \textbullet\ AI profile matching \textbullet\ React design system}
+  \vspace{0.25cm}
+\end{frame}
+}
+
+% ---------------------------------------------------------------------
+% 2. AGENDA
+% ---------------------------------------------------------------------
+\section{Agenda}
+
+\begin{frame}{Agenda}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item \textbf{Project vision} --- the ``why''
+        \item The solution at a glance
+        \item \textbf{What we built today} --- delivered modules
+        \item The AI matching engine
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Front-end contribution (React)
+        \item \textbf{Roadmap \& status} --- done vs.\ to come
+        \item Coverage of the technical specifications
+        \item Next steps
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.5cm}
+  \keypoint{\textbf{One message:} the core platform is fully functional today. The roadmap shows exactly what comes next --- and how the AI brain will grow.}
+\end{frame}
+
+% =====================================================================
+% 3. VISION
+% =====================================================================
+\section{Project Vision}
+
+\begin{frame}{The problem we solve}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{The urban development sector in Africa is fragmented and opaque:}
+      \vspace{4pt}
+      \begin{itemize}
+        \item \textbf{Unclear CVs} --- difficult to verify what an expert has really done; references are weak.
+        \item \textbf{Merit theft} --- large firms take credit while the individual experts who delivered the work stay invisible.
+        \item \textbf{Isolation} --- agencies (World Bank, EU, AFD) do not share data, so the right expert is hard to find.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{tcolorbox}[enhanced, colback=utlight, colframe=utnavy, boxrule=0pt,
+        leftrule=4pt, arc=2pt, boxsep=8pt]
+        {\color{utnavy}\textbf{The cost:}}\\[2pt]
+        \begin{itemize}
+          \item Wasted time finding qualified consultants
+          \item Mis-hires and unverifiable expertise
+          \item Talented urban professionals stay under-recognized
+        \end{itemize}
+      \end{tcolorbox}
+      \vspace{4pt}
+      \keypoint{\textbf{Ambition:} bring order, transparency and trust to urban expertise in Africa.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The solution --- three pillars}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \begin{tcolorbox}[enhanced, colback=utnavy, colframe=utnavy, arc=3pt, boxsep=8pt, top=5pt, bottom=5pt]
+        \color{utamber}\bfseries 1. The Ledger\\[2pt]
+        \color{white}\small Centralized database of urban projects, aggregated from donors and user contributions.
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{tcolorbox}[enhanced, colback=utteal, colframe=utteal, arc=3pt, boxsep=8pt, top=5pt, bottom=5pt]
+        \color{white}\bfseries 2. The Trust Layer\\[2pt]
+        \color{white}\small Certification engine that cross-checks claims and issues \emph{certified CVs}.
+      \end{tcolorbox}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{tcolorbox}[enhanced, colback=utamber, colframe=utamber, arc=3pt, boxsep=8pt, top=5pt, bottom=5pt]
+        \color{utnavy}\bfseries 3. The Brain\\[2pt]
+        \color{utnavy}\small AI recommendations --- match the best expert to each mission and predict project success.
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+  \vspace{0.25cm}
+  \begin{center}
+  \begin{tikzpicture}[
+    font=\small,
+    node distance=0.6cm and 0.8cm,
+    box/.style={rounded corners=3pt, draw, line width=1.1pt, minimum height=8mm, align=center,
+      fill=utlight, text=utnavy, draw=utnavy},
+    arr/.style={-{Stealth[length=3mm, width=2mm]}, line width=1.4pt, draw=utteal}
+  ]
+    \node[box] (a) {Collect\\[-1pt]\scriptsize\color{utgray}Experts register, donors share data};
+    \node[box, right=of a] (b) {Verify\\[-1pt]\scriptsize\color{utgray}AI validates skills, issues trust label};
+    \node[box, right=of b] (c) {Serve\\[-1pt]\scriptsize\color{utgray}Companies hire certified experts};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.12cm}
+  \centering\small\color{utgray}\emph{The value chain: collect trusted data, verify it, then match it to opportunities.}
+\end{frame}
+
+% =====================================================================
+% 4. WHAT WE BUILT TODAY
+% =====================================================================
+\section{What We Built Today}
+
+\begin{frame}{Delivery at a glance}
+  \begin{center}
+  \cstat{150+}{utteal}{features implemented}
+  \hspace{2pt}
+  \cstat{13}{utnavy}{data models}
+  \hspace{2pt}
+  \cstat{4}{utamber}{application modules}
+  \hspace{2pt}
+  \cstat{25+}{utgray}{URL routes}
+  \hspace{2pt}
+  \cstat{22}{utteal}{templates}
+  \hspace{2pt}
+  \cstat{100\%}{utgreen}{core features live}
+  \end{center}
+
+  \vspace{0.3cm}
+  \keypoint{\textbf{A fully functional platform ---} from registration to certified CVs, job posting, intelligent expert matching and application tracking.}
+
+  \vspace{0.2cm}
+  \begin{center}
+  \begin{tikzpicture}[
+    font=\small,
+    box/.style={rounded corners=4pt, minimum height=12mm, align=center, text=white},
+  ]
+    \node[box, fill=utnavy, text width=2.8cm] (u) {\textbf{users}\\[-1pt]\scriptsize Identity, roles, access};
+    \node[box, fill=utteal, text width=2.8cm, right=0.25cm of u] (e) {\textbf{experts}\\[-1pt]\scriptsize Profiles, CV, OXID};
+    \node[box, fill=utamber, text width=2.8cm, right=0.25cm of e, text=utnavy] (p) {\textbf{projects}\\[-1pt]\scriptsize Portfolio \& works};
+    \node[box, fill=utgray, text width=2.8cm, right=0.25cm of p] (j) {\textbf{jobs}\\[-1pt]\scriptsize Board, matching, apps};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.15cm}
+  \centering\small\color{utgray}One Django application, four purpose-built modules.
+\end{frame}
+
+\begin{frame}{The platform in action --- real screenshots}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \shotscreen[0.30\paperheight]{home.png}{\textbf{Home} --- role-based entry}
+      \vspace{6pt}
+      \shotscreen[0.27\paperheight]{profile.png}{\textbf{Expert profile} --- OXID, skills \& portfolio}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \shotscreen[0.30\paperheight]{jobboard.png}{\textbf{Job board} --- public opportunities}
+      \vspace{6pt}
+      \shotscreen[0.27\paperheight]{jobdetail.png}{\textbf{Matching in action} --- experts ranked by match score}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \centering\small\color{utgray}All screenshots are from the live application.
+\end{frame}
+
+\begin{frame}{Identity \& expert profiles}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Role-based platform}
+      \begin{itemize}
+        \item \textbf{Expert} --- builds a profile and applies to missions
+        \item \textbf{Company} --- posts opportunities and recruits
+        \item \textbf{Admin} --- validates, certifies and supervises
+      \end{itemize}
+      \vspace{6pt}
+      \textbf{Unique professional ID (OXID)}
+      \begin{itemize}
+        \item Auto-generated, permanent identifier \texttt{OX-XXXXXX}
+        \item Used in public profile URLs: \texttt{/expert/OX-839210/}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{tcolorbox}[enhanced, colback=utlight, colframe=utteal, boxrule=0pt, leftrule=3pt, arc=2pt, boxsep=8pt]
+        {\color{utnavy}\textbf{Profile management:}}\\[2pt]
+        \begin{itemize}\small
+          \item Name, title, bio, location, website, LinkedIn
+          \item Avatar upload + automatic fallback
+          \item Skills with tagging
+          \item Certification status: Pending / Certified / Rejected
+          \item Availability status + hourly/daily rates
+          \item Public profile view counter
+        \end{itemize}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{CV builder \& portfolio}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{A complete, professional CV generator}
+      \begin{itemize}
+        \item Seven sections: education, experience, certifications, languages, publications, awards, projects
+        \item Interactive builder at \texttt{/cv-generator/}
+        \item \textbf{PDF export} via WeasyPrint \textbullet\ browser print option
+        \item Bilingual labels (French \& English) in exports
+        \item \textbf{Automatic experience:} an accepted application is added to the expert's CV automatically
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tcolorbox}[enhanced, colback=utlight, colframe=utnavy, boxrule=0pt, leftrule=3pt, arc=2pt, boxsep=8pt]
+        {\color{utnavy}\textbf{Project portfolio:}}\\[2pt]
+        \begin{itemize}\small
+          \item Project model with description, category, date, skills, image
+          \item Skill tagging for discoverability
+          \item Shown on the dashboard and public profile
+          \item Company works \& portfolio pages
+        \end{itemize}
+      \end{tcolorbox}
+      \vspace{4pt}
+      \keypoint{\small Trust at every step: every claim can be traced back to a project.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Jobs, applications \& the marketplace}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Job / opportunity board}
+      \begin{itemize}
+        \item Six types: Opportunity, Proposal, Consulting, Project, Training, Research
+        \item Public job board \texttt{/job-board/}
+        \item Required skills, budget range, duration, location
+        \item Status lifecycle: Open $\rightarrow$ In progress $\rightarrow$ Closed
+        \item Validation: Pending / Validated / Rejected
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Application workflow}
+      \begin{itemize}
+        \item Apply with an optional cover letter
+        \item Applicant counter in real time
+        \item Company accepts / rejects applicants
+        \item Duplicate-application prevention
+        \item \textbf{Accepted $\rightarrow$ experience auto-added to CV}
+      \end{itemize}
+      \vspace{6pt}
+      \begin{center}
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[font=\scriptsize,
+        box/.style={rounded corners=3pt, fill=utlight, draw=utteal, text=utnavy,
+          minimum height=8mm, align=center},
+        arr/.style={-{Stealth[length=2.5mm,width=1.8mm]}, draw=utgray, line width=1pt}]
+        \node[box] (apply) {Expert applies};
+        \node[box, right=0.5cm of apply] (review) {Company reviews};
+        \node[box, right=0.5cm of review, fill=utgreen, draw=utgreen, text=white] (accept) {Accepted};
+        \node[box, right=0.5cm of accept, fill=utnavy, draw=utnavy, text=white] (exp) {CV auto-updated};
+        \draw[arr] (apply) -- (review);
+        \draw[arr] (review) -- (accept);
+        \draw[arr] (accept) -- (exp);
+      \end{tikzpicture}%
+      }
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The AI matching engine}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{From job requirements to the best experts}
+      \begin{itemize}
+        \item Compares required skills vs.\ each expert's skills
+        \item Produces a \textbf{match score 0--100\%}
+        \item Highlights \textbf{matching} and \textbf{missing} skills
+        \item Suggests the top experts for every job posting
+        \item Filters on certification \& availability
+        \item \textbf{Similar-expert} recommendations
+      \end{itemize}
+      \vspace{4pt}
+      \begin{tcolorbox}[enhanced, colback=utnavy, colframe=utnavy, arc=3pt, boxsep=8pt]
+        \color{utamber}\scriptsize\textbf{SCORE FORMULA}\\[4pt]
+        \color{white}\ttfamily\footnotesize
+        match = matched skills $\div$ required skills\\[4pt]
+        \color{utlight}\scriptsize
+        normalized, case-insensitive skill comparison
+      \end{tcolorbox}
+      \vspace{4pt}
+      \keypoint{\small Companies always see \emph{why} an expert is suggested --- transparency is the product.}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \shotscreen[0.56\paperheight]{jobdetail.png}{\textbf{Live view} --- expert suggestions ranked by match score for a posted job}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dashboards \& administration}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Role-based dashboards}
+      \begin{itemize}
+        \item \textbf{Expert:} profile views, projects, CV summary, application tracking
+        \item \textbf{Company:} job overview, applicant stats, recent listings
+        \item \textbf{Admin:} system-wide statistics, active users (24h), latest jobs, experts and applications
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Admin panel --- full control}
+      \begin{itemize}
+        \item 13 admin interfaces covering every model
+        \item User, expert, CV and certification management
+        \item Job validation and application status tracking
+        \item Role filtering, search, date-based organization
+      \end{itemize}
+      \vspace{4pt}
+      \keypoint{\small Every module is configurable from the admin panel --- no code needed.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% 5. FRONT-END CONTRIBUTION
+% =====================================================================
+\section{Front-end Contribution (React)}
+
+\begin{frame}{Front-end contribution --- a complete React design system}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      {\reactcont\ \textbf{Delivered by our front-end developer}}\\[6pt]
+      A full modern application prototype built with \textbf{React 19 + TypeScript}, Tailwind CSS and Radix UI primitives:
+      \begin{itemize}\small
+        \item \textbf{10+ interactive pages} --- Home, Login, Register
+        \item Expert, Company \& Donor dashboards
+        \item Job board \& CV generator
+        \item Expert profiles and company works
+        \item Component library: charts (Recharts), forms (react-hook-form), state (Zustand), design tokens
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{tcolorbox}[enhanced, colback=utcream, colframe=utamber, boxrule=0pt, leftrule=3pt, arc=2pt, boxsep=8pt]
+        {\color{utnavy}\textbf{What this contributed:}}\\[2pt]
+        \begin{itemize}\small
+          \item A validated \textbf{user experience} for all three roles
+          \item A coherent \textbf{design language} (colors, spacing, components)
+          \item Clear \textbf{user journeys}: register $\rightarrow$ profile $\rightarrow$ apply
+          \item Fast \textbf{visual iterations} with the client before development
+        \end{itemize}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{From design to production}
+  \begin{center}
+  \begin{tikzpicture}[font=\small,
+    box/.style={rounded corners=4pt, minimum height=10mm, align=center, text=white, text width=3.3cm},
+    arr/.style={-{Stealth[length=3mm,width=2mm]}, line width=1.4pt, draw=utteal},
+    lbl/.style={font=\scriptsize\color{utgray}, midway, fill=white, inner sep=2pt}]
+    \node[box, fill=utamber, text=utnavy] (r) {\textbf{React prototype}\\[-1pt]\scriptsize\color{utnavy} Design system \& UX};
+    \node[box, fill=utteal, right=0.9cm of r] (d) {\textbf{Django production UI}\\[-1pt]\scriptsize\color{white} Server-side templates + Bootstrap};
+    \node[box, fill=utnavy, right=0.9cm of d] (p) {\textbf{One deployable stack}\\[-1pt]\scriptsize\color{utlight} Backend + frontend together};
+    \draw[arr] (r) -- (d) node[lbl] {UX, pages, journeys};
+    \draw[arr] (d) -- (p) node[lbl] {integration};
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.35cm}
+  \keypoint{\small The React work defined \textbf{what} the product looks and feels like. The production build reuses its \textbf{pages, user journeys and visual identity}, implemented in Django templates + Bootstrap for a single, lightweight, easily deployable application.}
+  \vspace{0.1cm}
+  \centering\small\color{utgray}Same screens the client approved, running on the Django core --- no duplicated front-end server, no added complexity.
+\end{frame}
+
+% =====================================================================
+% 6. ROADMAP & STATUS
+% =====================================================================
+\section{Roadmap \& Status}
+
+\begin{frame}{Delivered today vs.\ what comes next}
+  \begin{center}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{6.3cm} p{1.1cm} p{1.1cm} >{\raggedright\arraybackslash}p{6.0cm}}
+    \toprule
+    \textbf{Module} & \textbf{Status} & \textbf{Scope} & \textbf{Comment} \\
+    \midrule
+    Identity \& multi-role accounts & \done & Phase 1 & Expert / Company / Admin \\
+    Unique professional ID (OXID) & \done & Phase 1 & Permanent, free identifier \\
+    Dynamic profiles \& skills & \done & Phase 2 & Manual entry \\
+    CV builder \& PDF export & \done & Phase 4 & Certified CV generation \\
+    Job board \& applications & \done & Phase 4 & Full lifecycle \\
+    AI skill matching \& search & \done & Phase 3 & Scores + suggestions \\
+    Dashboards \& admin panel & \done & -- & All three roles \\
+    Partner data connectors (WB, AFD) & \togo & Phase 2 & API ingestion \\
+    Automated verification & \partialc & Phase 3 & Admin validation live \\
+    Project success prediction & \togo & Phase 3 & AI prediction model \\
+    REST / GraphQL API & \togo & ONF-01 & API-first architecture \\
+    Monetization \& subscriptions & \togo & Phase 4 & Freemium / B2B \\
+    GDPR \& data protection & \togo & ONF-04 & Privacy compliance \\
+    Cloud deployment \& scale & \togo & Phase 5 & PostgreSQL, hosting \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Coverage of the technical specifications}
+  \begin{center}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{6.6cm} p{3.0cm}}
+    \toprule
+    \textbf{Objective} & \textbf{Requirement} & \textbf{Status} \\
+    \midrule
+    OF-01 & Multi-role accounts & \done \\
+    OF-02 & Unique ID assignment & \done \\
+    OF-03 & Dynamic portfolio (manual) & \done \\
+    OF-04 & Centralized project registry & \partialc \\
+    OF-05 & Data ingestion connectors & \togo \\
+    OF-06 & Validation workflow & \partialc \\
+    OF-07 & Certified CV generation & \done \\
+    OF-08 & Dynamic accreditation & \partialc \\
+    OF-09 & Matchmaking algorithm & \done \\
+    OF-10 & Success prediction & \togo \\
+    OF-11 & Marketplace (job board) & \done \\
+    ONF-01 & API-first architecture & \togo \\
+    ONF-02 & Data standardization & \togo \\
+    ONF-04 & Personal data protection & \togo \\
+    ONF-05 & Geographic scalability & \partialc \\
+    ONF-07 & Cloud-based web app & \partialc \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.2cm}
+  \keypoint{\small \textbf{5 of 11 functional objectives fully live,} with the remaining ones mapped to clear, funded next steps.}
+\end{frame}
+
+\begin{frame}{Next steps}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Phase 2 --- Data \& integration}
+      \begin{itemize}
+        \item Connectors to donor databases (World Bank, AFD)
+        \item Automated cross-checking \& verification
+        \item Standardized, deduplicated data layer
+      \end{itemize}
+      \vspace{8pt}
+      \textbf{Phase 3 --- Intelligence}
+      \begin{itemize}
+        \item \textbf{Success-prediction} model from team history
+        \item Real-time profile accreditation
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Phase 4 \& 5 --- Service \& scale}
+      \begin{itemize}
+        \item Public REST API for partners
+        \item Monetization: memberships, job-posting fees
+        \item GDPR-grade security hardening
+        \item Cloud deployment, PostgreSQL, pan-African scale
+      \end{itemize}
+      \vspace{8pt}
+      \keypoint{\small Each phase is incremental --- the platform is already usable and valuable \emph{today}.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 7. THANK YOU
+% ---------------------------------------------------------------------
+\section{Thank You}
+
+{
+\setbeamercolor{background canvas}{bg=utnavy}
+\begin{frame}[plain]
+  \centering
+  \vspace*{1.2cm}
+  {\color{white}\Huge\bfseries Thank you}\\[14pt]
+  {\color{utamber}\large A working platform today.\quad An intelligent ecosystem tomorrow.}\\[30pt]
+  \begin{tcolorbox}[enhanced, colback=utteal, colframe=utteal,
+    boxrule=0pt, arc=4pt, width=0.6\textwidth, center, boxsep=10pt]
+    \color{white}\small\bfseries Questions welcome --- let's build Phase 2 together.
+  \end{tcolorbox}
+  \vspace{0.6cm}
+  {\color{utlight}\footnotesize Urban Track AI \textbullet\ Expert Showcase Platform \textbullet\ Python (Django) \textbullet\ AI matching \textbullet\ React design system}
+\end{frame}
+}
+
+\end{document}
