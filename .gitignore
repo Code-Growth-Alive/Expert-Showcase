@@ -72,3 +72,13 @@ pids/
 *.tmp
 *.temp
 .cache/
+
+# LaTeX build files
+*.aux
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
